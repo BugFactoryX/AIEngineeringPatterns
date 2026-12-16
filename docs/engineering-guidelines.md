@@ -37,7 +37,7 @@ Use the [verification requirements](#verification-and-review) for the applicable
 
 ### Blocked actions
 
-- **GOV-008 — Blocked actions.** Apply the triggers in [root AGENTS.md](../AGENTS.md#stop_required). Report `STOP_REQUIRED` with the reason, affected action and paths, applicable rules or permissions, verified facts, unresolved facts, and the decision needed. Include viable options and their impact where a decision can unblock the work. For a protected resource, report the exact blocker and identify the owning component. Resume the affected action only after the actual blocker is resolved under the governing rule.
+- **GOV-008 — Blocked actions.** Apply the triggers in [root AGENTS.md](../AGENTS.md#stop_required). Report `STOP_REQUIRED` with the reason, affected action and paths, applicable rules or permissions, verified facts, unresolved facts, and the decision needed. Include viable options and their impact where a decision can unblock the work. For a protected resource, report the exact blocker and identify the owning component. Resume the affected action after the actual blocker is resolved under the governing rule. Continue authorized work on independent paths.
 
 ## C# coding standards
 
@@ -185,7 +185,17 @@ Before a structural change, trace affected references and assess the impact on d
 
 ## Verification and review
 
-The Markdown rules define compliance. Planning, implementation, and review apply them to the task. Record the checks actually run and treat only implemented controls, such as compiler diagnostics and documented CLI validation, as technical enforcement.
+The **authority plane** defines permissions, owners, constraints, and review obligations. The **workflow plane** applies those rules to the risk of a change, from inspection through review. The **enforcement plane** consists of controls the application, compiler, tests, and CI can actually reject. [Authority and routing](../AGENTS.md#authority-plane) · [Risk-based workflow](#risk-based-workflow)
+
+| Control | Checked-in enforcement | Evidence scope |
+| --- | --- | --- |
+| C# and package constraints | Release compilation with warnings as errors, locked restore with direct and transitive NuGet audit, and the format gate | Compiler, package advisories available to NuGet, and configured style diagnostics |
+| Project direction | Compilation plus the [project boundary test](../tests/AIEngineeringPatterns.Tests/Architecture/ProjectBoundaryTests.cs) | Declared direct project references and the SDK-only Core boundary |
+| Behavior and entry points | xUnit unit and integration tests, the nonempty-suite setting, and the published console's offline batch | Exercised scenarios, test fixtures, and packaged execution |
+| Documentation | Packaged guide tests and Lychee local file and fragment checks | Packaged lesson coverage and resolvable local references |
+| Source secrets | Redacted Gitleaks scan with [repository rules](../.gitleaks.toml) | Patterns in the working source and the configured scanner scope |
+
+Use the [verification commands](../CONTRIBUTING.md#verification) and record actual results. Hosted branch protection, live provider qualification, and independent review require their own evidence. The checked-in workflow defines its job gates while repository settings control merge requirements.
 
 - **GOV-005 — Compliance checks.** Check the affected code against the current applicable governance rules during every implementation and code review. Cite the specific rule ID for each reported deviation. For an existing rule without an ID, cite its exact source location.
 - **GOV-006 — Rule integrity.** Do not weaken or change an existing governance rule to make an implementation that violates it appear compliant. Apply [GOV-002](#greenfield-development-policy) to resolve or report the deviation.

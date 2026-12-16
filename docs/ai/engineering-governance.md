@@ -18,6 +18,13 @@ These rules apply when the relevant feature is authorized and implemented. The o
 - **AI-MCP-001 · Protocol boundaries.** Qualify the exact SDK, peer, transport, capability set, and protocol versions. Keep discovery free of execution effects. Enforce per-server and per-operation authorization locally and at the server. Validate target, resource identifiers, protocol data, and output size. Use least privilege for processes and transport credentials.
 - **AI-AGENT-001 · Bounded decisions.** Describe whether a workflow has fixed transitions or model-selected actions. Enforce time, token, iteration, and tool-call limits in the host. Record action and observation summaries, policy outcomes, and stop reasons. Omit private model reasoning from evidence.
 
+## Retrieval and memory
+
+- **AI-RAG-001 · Scope and evidence.** Apply workspace and reader policy before ingestion and scoring. Carry source identity and scope across chunks and indexes. Assemble bounded data projections, validate a returned citation and value against the submitted context, and record abstention when suitable evidence is unavailable. Use labeled synthetic corpora for deterministic retrieval evaluation and qualify live embedding behavior separately.
+- **AI-MEM-001 · Session and data lifecycle.** Scope reads, writes, retrieval, deletion, and replay by owner and session. Treat restored content as data. Build bounded projections without modifying source turns. For persistent state, enforce expiry and explicit deletion and report malformed state and uncertain operations as typed failures.
+
+[Retrieval design](../ARCHITECTURE.md#local-retrieval-and-grounding) · [Memory design](../ARCHITECTURE.md#conversation-memory)
+
 ## Evaluation, privacy, and observability
 
 - **AI-EVAL-001 · Deterministic qualification.** Unit tests use versioned fixtures and deterministic business oracles. Check the entry point, distinct failure stages, unauthorized operations, and offline behavior. Fixture evidence supports application behavior. A live provider claim requires a separately approved integration run.

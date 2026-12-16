@@ -10,6 +10,6 @@ The [root AGENTS.md](../AGENTS.md) is the common entry point. Precedence and han
 | Cursor, Pi, and Cline | Supply root and relevant local AGENTS when automatic discovery is incomplete. Check the loaded instructions on the active client. |
 | Gemini CLI and Qwen Code | Supply the common files to the configured native entry point or context. Keep any future repository adapter as a pointer. |
 
-To verify a client, record its version, working directory, expected and loaded instruction files, and whether loading was automatic or manual. Exercise a review spanning Core, Console, and tests, then verify the instructions for all three scopes were present. The checked-in adapters and paths can be statically checked. Live client and hosted review loading require a run on that review surface.
+To verify a client, record its version, working directory, expected and loaded instruction files, and whether loading was automatic or manual. Exercise a review spanning Core, Console, and tests, then verify the instructions for all three scopes were present. The checked-in adapters and paths can be statically checked. Record live client and hosted review loading separately for each surface exercised. Always open the applicable local scopes when automatic discovery is incomplete.
 
 [Reference client matrix](https://github.com/BugFactoryX/DesignPatterns/blob/453f3fe3e9592ef85992271b3ae3cade6e3dd200/docs/AGENT_COMPATIBILITY.md) · [Verification](engineering-guidelines.md#verification-and-review)

@@ -1,25 +1,90 @@
 # Streaming Responses
 
-## Problem statement
+**Available** · `streaming-responses`
 
-A receiver can show text before a chat request completes. It must still distinguish a completed result from a truncated transport or a refusal.
+## Problem Statement
 
-## Architecture and implementation
+A user can see partial text before the provider has produced a complete result.
+
+## Technical Background
+
+The runtime consumes ordered events. Text deltas and the terminal outcome carry different evidence.
+
+## Pattern Overview
+
+The execution engine admits the selected model profile and normalizes its outcome for the console.
+
+## Architecture Diagram
 
 ```mermaid
 flowchart LR
-    Provider["Provider stream"] --> Delta["Ordered text fragments"]
-    Provider --> End["Terminal outcome and usage"]
-    Delta --> Engine["Execution engine and display"]
-    End --> Engine
+    A["LlmIntegrationDemos"] --> B["PatternExecutionEngine"] --> C["IChatProvider stream"] --> D["ChatUpdate events"] --> E["PatternExecutionEngine metrics"]
 ```
 
-The [runtime](../../src/AIEngineeringPatterns.Core/Runtime/PatternExecutionEngine.cs) records first-text and total elapsed times, shows text fragments as they arrive, and accepts a terminal event only once. The deterministic provider emits three fixed fragments and an explicit completion.
+## Implementation Walkthrough
 
-## Execution
+Run the streaming model and inspect first-text time and chunk count. With fixture-text the capability check rejects dispatch.
 
-Run `aipatterns run streaming-responses` to see the fragments and the final metrics. Use `--model fixture-text` to demonstrate a capability rejection before dispatch. A live run requires the [streaming profile](../GETTING_STARTED.md#live-execution). JSON output gives one final result instead of interleaving fragments with the JSON document.
+## Relevant Source Files
 
-## Evidence and trade-off
+- [LlmIntegrationDemos.cs](../../src/AIEngineeringPatterns.Patterns/LlmIntegration/LlmIntegrationDemos.cs)
+- [ChatContracts.cs](../../src/AIEngineeringPatterns.Core/Runtime/ChatContracts.cs)
+- [PatternExecutionEngine.cs](../../src/AIEngineeringPatterns.Core/Runtime/PatternExecutionEngine.cs)
+- [DeterministicMockProvider.cs](../../src/AIEngineeringPatterns.Patterns/LlmIntegration/DeterministicMockProvider.cs)
 
-Fixture and protocol tests separate missing terminal markers, cancellation, refusal, and output limits. Simulated usage never amounts to a live provider measurement. First-text milliseconds measure local observation of a nonempty fragment, which is not guaranteed to be a single model token.
+## Execution Instructions
+
+From the repository root, restore and build the solution using [Getting started](../GETTING_STARTED.md). Select **Streaming Responses** under **LLM Integration** in the menu or run the offline CLI command.
+
+```sh
+dotnet run --project src/AIEngineeringPatterns.Console -c Release --no-build -- run streaming-responses --json
+```
+
+Omit `--json` to see streamed fragments. Add `--model fixture-text` to observe capability rejection before dispatch. [Live execution](../GETTING_STARTED.md#live-execution)
+
+## Example Output
+
+Excerpt from an offline run with the packaged fixture. Elapsed time and run identifiers vary.
+
+```json
+{
+  "status": "succeeded",
+  "text": "Least privilege limits what a component can access, reducing the impact of mistakes and misuse.",
+  "responseChunks": 3,
+  "usageSource": "simulated"
+}
+```
+
+## Testing
+
+The engine tests exercise completion, capability rejection and stream outcomes. The provider contract suite covers the HTTP mappings using local fixtures.
+
+```sh
+dotnet test AIEngineeringPatterns.slnx -c Release --no-build --filter "FullyQualifiedName~ExecutionEngineTests|FullyQualifiedName~ProviderContractTests"
+```
+
+[ExecutionEngineTests.cs](../../tests/AIEngineeringPatterns.Tests/Runtime/ExecutionEngineTests.cs) · [ProviderContractTests.cs](../../tests/AIEngineeringPatterns.Tests/Providers/ProviderContractTests.cs)
+
+## Advantages and Disadvantages
+
+The UI can show progress before completion. Consumers must model partial data and terminal failure explicitly.
+
+## Security Considerations
+
+Validate completion before using streamed data for an action. Cancellation reaches provider enumeration.
+
+## Performance Considerations
+
+First-text time measures the first nonempty fragment. Total time includes consumption and final outcome handling.
+
+## Common Mistakes
+
+Equating a received fragment with a completed response or an individual model token distorts results.
+
+## When to Use
+
+Present incremental text with explicit completion state.
+
+## When Not to Use
+
+A downstream parser needs a single atomic schema-validated object.

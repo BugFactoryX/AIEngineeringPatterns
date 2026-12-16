@@ -8,10 +8,10 @@ A provider-specific client would couple presentation and demo code to vendor beh
 
 ## Decision
 
-Core owns the catalog contract. Patterns supplies the catalog and guides. Console owns user input and presentation. Introduce a provider-independent execution port with the first runnable examples in ETAP 2. Live adapters will map provider details and expose checked capabilities.
+Core owns the catalog contract and provider-independent execution port. Patterns supplies the catalog, guides, scenario assets, and offline fixtures. Console owns user input, composition, and presentation. Live adapters map provider-specific details and expose capabilities checked at admission.
 
 ## Consequences
 
-The catalog presently has three functional production assemblies. ETAP 2 introduces the BCL chat port, deterministic fixture, and separately built live adapters. Model routing and fallback remain separate teaching patterns.
+The initial catalog spanned Core, Patterns and Console. ETAP 2 shipped the chat port, deterministic fixture and provider adapters. Local MCP uses separate SDK-backed client and server projects. Model routing and fallback remain Planned.
 
 [Architecture](../ARCHITECTURE.md#project-dependencies) · [Roadmap](../ROADMAP.md)

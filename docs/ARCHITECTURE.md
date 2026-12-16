@@ -28,11 +28,13 @@ flowchart LR
 | [Mcp.Server](../src/AIEngineeringPatterns.Mcp.Server/AIEngineeringPatterns.Mcp.Server.csproj) | Publishes the synthetic catalog through the official SDK and enforces local authentication, tool scope, input validation, and result validation. |
 | [Tests](../tests/AIEngineeringPatterns.Tests/AIEngineeringPatterns.Tests.csproj) | Verifies the registry, runtime, CLI/menu, provider wire contracts, and actual local MCP connections. |
 
+The arrows represent direct project references. The xUnit boundary test checks the declared graph and checks that Core declares no external project, package or assembly reference. [ProjectBoundaryTests.cs](../tests/AIEngineeringPatterns.Tests/Architecture/ProjectBoundaryTests.cs)
+
 ## Startup and documentation
 
-`Program` loads the embedded catalog and binds it to the explicitly registered scenarios. `docs` resolves a catalog ID, then reads the relevant category guide and, when Available, the packaged lesson from the application base directory. Working directory and CLI flags do not change the document lookup root.
+`Program` loads the embedded catalog and binds it to the explicitly registered scenarios. `docs` resolves a catalog ID, then reads relevant category notes and, for an Available pattern, the packaged `Docs/patterns/<pattern-id>.md` from the application base directory. The guide loader checks its title against the catalog and supplies the body to both interfaces. Working directory and CLI flags do not change the document lookup root.
 
-The [Patterns project](../src/AIEngineeringPatterns.Patterns/AIEngineeringPatterns.Patterns.csproj) owns resource copying. The [Console project](../src/AIEngineeringPatterns.Console/AIEngineeringPatterns.Console.csproj) ships the [third-party notices](../licenses/THIRD-PARTY-NOTICES.txt). xUnit verifies the built console entry point and packages. CI also runs the published console offline.
+[PatternDocumentation.cs](../src/AIEngineeringPatterns.Patterns/Documentation/PatternDocumentation.cs) resolves standalone guides. The [Patterns project](../src/AIEngineeringPatterns.Patterns/AIEngineeringPatterns.Patterns.csproj) owns resource copying. The [Console project](../src/AIEngineeringPatterns.Console/AIEngineeringPatterns.Console.csproj) ships the [third-party notices](../licenses/THIRD-PARTY-NOTICES.txt). xUnit verifies the built console entry point and packages. CI also runs the published console offline.
 
 ## Admitted execution
 
@@ -41,7 +43,10 @@ sequenceDiagram
     participant UI as Menu or CLI
     participant Engine as PatternExecutionEngine
     participant Adapter as Selected IChatProvider
+    participant Admission as RunPlanAdmission
     UI->>Engine: Prepare scenario, mode, profile and limits
+    Engine->>Admission: Check capability and bounded configuration
+    Admission-->>Engine: Admitted run plan or policy outcome
     Engine-->>UI: Safe plan or typed admission error
     UI->>Engine: Execute admitted plan
     loop Admitted model request budget
@@ -52,7 +57,7 @@ sequenceDiagram
     Engine-->>UI: Result, usage provenance and local metrics
 ```
 
-Unknown required capabilities stop admission. A Live plan confirms the endpoint and model, estimates request input, checks any declared context window, and checks quoted cost bounds for remote endpoints. Offline execution resolves the mock without opening a network transport. One linked deadline covers every step. Before each dispatch the engine checks the prompt estimate, required capability, and configured context limit. Price reservation covers every request the scenario can dispatch. The transport bypasses proxies for loopback. Live HTTP redirects, cookies, and SDK retries are disabled. Non-success HTTP responses are mapped by status and disposed without buffering an error body. The compatible protocol requires the documented request fields and terminal marker.
+Unknown required capabilities stop admission. A Live plan confirms the endpoint and model, estimates request input, checks any declared context window, and checks quoted cost bounds for remote endpoints. Offline chat resolves the mock without opening a model network transport. Local MCP can use an authenticated loopback HTTP connection between synthetic peers. One linked deadline covers every step. Before each dispatch the engine checks the prompt estimate, required capability, and configured context limit. Price reservation covers every request the scenario can dispatch. The transport bypasses proxies for loopback. Live HTTP redirects, cookies, and SDK retries are disabled. Non-success HTTP responses are mapped by status and disposed without buffering an error body. The compatible protocol requires the documented request fields and terminal marker.
 
 The console displays response text, local elapsed time, streaming first-text time, and usage provenance. Prompt and output workflows record step revisions and fingerprints, assessment outcomes, and any validated or evaluated value. The published output avoids credentials and raw upstream errors. Separate experiments will qualify actual endpoint behavior. [Provider setup](GETTING_STARTED.md#live-execution) · [Decision records](adr/README.md)
 
@@ -75,7 +80,7 @@ The server and client pin the official SDK to 2.4.1 and identify the packaged pe
 
 HTTP binds IPv4 loopback, validates Host and Origin, and uses separate local bearer credentials for browse and read. The SDK owns transport state and protocol messages. In the initialize profile the client awaits a bounded SDK cancellation notification when a tool request is interrupted. The client confines tool calls to the selected peer, registered tool schema, and synthetic SKU. A discovery session cannot call tools. The approval lesson requests consent for the exact operation and uses a separate execution-scoped connection for the approved read.
 
-The STDIO client launches the packaged server with a reduced environment. Its stdout carries MCP messages. The client owns the packaged child process directly, and the SDK handles all protocol framing on its standard streams. Resources and prompts remain display data. [SDK versioning](https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/docs/versioning.md) · [MCP transport specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports)
+The [STDIO client](../src/AIEngineeringPatterns.Mcp.Client/LocalMcpSession.cs) launches the packaged [STDIO host](../src/AIEngineeringPatterns.Mcp.Server/StdioHost.cs) with a reduced environment. The [HTTP host](../src/AIEngineeringPatterns.Mcp.Server/LocalMcpHttpHost.cs) owns the loopback listener and lifecycle. Its stdout carries MCP messages. The client owns the packaged child process directly, and the SDK handles all protocol framing on its standard streams. Resources and prompts remain display data. [SDK versioning](https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/docs/versioning.md) · [MCP transport specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports)
 
 ## Local retrieval and grounding
 

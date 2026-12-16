@@ -1,41 +1,45 @@
 # Prompt Engineering lessons
 
+Trace how application-owned prompts turn synthetic support tickets into bounded model requests.
+
 ## Prompt Template
 
-Render the order and shipping status into named slots in a reusable template. The renderer rejects missing, extra, and malformed slots. It substitutes each value once, so braces in a value stay literal.
+[Read the Prompt Template guide](prompt-template.md)
 
 ## Prompt Composition
 
-Join the role, task, and response constraint as reusable instruction blocks. The ticket stays in a separate User message. Run the lesson to see the resulting one-sentence status update.
+[Read the Prompt Composition guide](prompt-composition.md)
 
 ## Prompt Versioning
 
-Run the second packaged routing prompt on a reset-link ticket. The result carries the prompt revision and a SHA-256 fingerprint of the ordered messages and response format. The Prompt Optimization lesson compares this revision with the first one.
+[Read the Prompt Versioning guide](prompt-versioning.md)
 
 ## System Prompt Separation
 
-Give the model its response policy in a System message and supply the ticket as User data. The ticket contains an instruction-like note to make the separation visible. The offline answer reports the ticket topic.
+[Read the System Prompt Separation guide](system-prompt-separation.md)
 
 ## Few-Shot Prompting
 
-Classify a delayed shipment after a billing example and a technical example. Each example consists of a User ticket and its expected Assistant label.
+[Read the Few-Shot Prompting guide](few-shot-prompting.md)
 
 ## Zero-Shot Prompting
 
-Classify the same delayed shipment using the routing instructions and no example turns. Compare the input roles with Few-Shot Prompting.
+[Read the Zero-Shot Prompting guide](zero-shot-prompting.md)
 
 ## Context Injection
 
-Add a synthetic tracking record to the question as JSON. The answer uses the review time from that record. Instructions in the System message govern how to treat the supplied fields.
+[Read the Context Injection guide](context-injection.md)
 
 ## Prompt Chaining
 
-Extract and verify the ticket's order reference, then use it as JSON data in an acknowledgement request. The runtime checks the follow-up against the same deadline and the request, context, and token budgets.
+[Read the Prompt Chaining guide](prompt-chaining.md)
 
 ## Prompt Optimization
 
-Run the baseline and candidate prompts against the same ticket. Score each answer against the fixed expected label. The fixture demonstrates the comparison mechanics on one synthetic case.
+[Read the Prompt Optimization guide](prompt-optimization.md)
 
 ## Structured Instructions
 
-Organize the instruction into Task, Rules, and Output sections. The answer follows the requested one-sentence format and includes the order reference.
+[Read the Structured Instructions guide](structured-instructions.md)
+
+[Pattern index](../PATTERN_INDEX.md)

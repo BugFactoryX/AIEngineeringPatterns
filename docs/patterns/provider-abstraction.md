@@ -1,24 +1,98 @@
 # Provider Abstraction
 
-## Problem statement
+**Available** · `provider-abstraction`
 
-A demonstration that calls a vendor client directly must change when the provider changes. This pattern gives the lesson a chat contract for its input messages and normalized result. The application chooses the adapter at the composition boundary.
+## Problem Statement
 
-## Architecture and implementation
+A demonstration that calls a vendor client directly must change when the provider changes.
+
+## Technical Background
+
+The IChatProvider port translates a provider-independent ChatRequest into a normalized ChatResponse. The composition root supplies the provider instance.
+
+## Pattern Overview
+
+The execution engine admits the selected model profile and normalizes its outcome for the console.
+
+## Architecture Diagram
 
 ```mermaid
 flowchart LR
-    Run["Pattern execution engine"] --> Port["IChatProvider"]
-    Port --> Fixture["Deterministic fixture"]
-    Port --> Live["Selected live adapter"]
+    A["LlmIntegrationDemos"] --> B["PatternExecutionEngine"] --> C["IChatProvider"] --> D["ChatResponse"]
 ```
 
-[The scenario](../../src/AIEngineeringPatterns.Patterns/LlmIntegration/LlmIntegrationDemos.cs) submits a fixed System/User message pair. The [runtime](../../src/AIEngineeringPatterns.Core/Runtime/PatternExecutionEngine.cs) admits the model profile, estimates the input, reserves the budget, and asks the selected provider for one completion. Vendor configuration stays outside the pattern.
+## Implementation Walkthrough
 
-## Execution
+LlmIntegrationDemos sends the same synthetic System and User messages through the execution engine with the selected model profile. Compare the provider and usage provenance in the result.
 
-Run the offline fixture with `aipatterns run provider-abstraction`. Its response starts with “Least privilege” and has simulated usage. Switch fixture models with `--model fixture-text`. For an approved live endpoint, use the [live invocation](../GETTING_STARTED.md#live-execution) with this same pattern ID. A live result is qualified only for the endpoint and model actually exercised.
+## Relevant Source Files
 
-## Evidence and trade-off
+- [LlmIntegrationDemos.cs](../../src/AIEngineeringPatterns.Patterns/LlmIntegration/LlmIntegrationDemos.cs)
+- [ChatContracts.cs](../../src/AIEngineeringPatterns.Core/Runtime/ChatContracts.cs)
+- [PatternExecutionEngine.cs](../../src/AIEngineeringPatterns.Core/Runtime/PatternExecutionEngine.cs)
+- [DeterministicMockProvider.cs](../../src/AIEngineeringPatterns.Patterns/LlmIntegration/DeterministicMockProvider.cs)
 
-The offline xUnit tests check the run result and the adapter contracts using local protocol fixtures. Sharing a port makes the lesson portable while preserving explicit capability and usage differences. A vendor-only feature needs its own contract when the common subset cannot express it.
+## Execution Instructions
+
+From the repository root, restore and build the solution using [Getting started](../GETTING_STARTED.md). Select **Provider Abstraction** under **LLM Integration** in the menu or run the offline CLI command.
+
+```sh
+dotnet run --project src/AIEngineeringPatterns.Console -c Release --no-build -- run provider-abstraction --json
+```
+
+Compare the same inputs with `--model fixture-text`. For an approved live endpoint, follow [Live execution](../GETTING_STARTED.md#live-execution).
+
+## Example Output
+
+Excerpt from an offline run with the packaged fixture. Elapsed time and run identifiers vary.
+
+```json
+{
+  "status": "succeeded",
+  "text": "Least privilege limits what a component can access, reducing the impact of mistakes and misuse.",
+  "steps": [
+    {
+      "stage": "response",
+      "promptRevision": "v1"
+    }
+  ],
+  "inputRoles": [
+    "system",
+    "user"
+  ]
+}
+```
+
+## Testing
+
+The engine tests exercise completion, capability rejection and stream outcomes. The provider contract suite covers the HTTP mappings using local fixtures.
+
+```sh
+dotnet test AIEngineeringPatterns.slnx -c Release --no-build --filter "FullyQualifiedName~ExecutionEngineTests|FullyQualifiedName~ProviderContractTests"
+```
+
+[ExecutionEngineTests.cs](../../tests/AIEngineeringPatterns.Tests/Runtime/ExecutionEngineTests.cs) · [ProviderContractTests.cs](../../tests/AIEngineeringPatterns.Tests/Providers/ProviderContractTests.cs)
+
+## Advantages and Disadvantages
+
+A shared vocabulary makes call sites portable. Vendor-specific features need explicit capability and contract extensions.
+
+## Security Considerations
+
+Keep endpoint admission and secrets at the composition boundary. The lesson's message list has no authority to select an endpoint.
+
+## Performance Considerations
+
+The offline run makes one buffered completion. The simulated usage fields provide repeatable evidence for the interface rather than a model measurement.
+
+## Common Mistakes
+
+Checking the provider's name in lesson code reintroduces vendor dependencies. Check declared capabilities during admission.
+
+## When to Use
+
+Reuse a chat workflow across multiple approved backends.
+
+## When Not to Use
+
+A vendor-only operation whose data and semantics need their own interface.

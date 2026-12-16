@@ -8,7 +8,7 @@ dotnet build AIEngineeringPatterns.slnx -c Release --no-restore
 dotnet run --project src/AIEngineeringPatterns.Console -c Release --no-build
 ```
 
-Use the arrow keys to navigate, Enter to select, and Back to return. Open an Available pattern to read its guide and choose an offline model or configure a live run. Ctrl+C cancels the command.
+Use the arrow keys to navigate, Enter to select, and Back to return. Open an Available pattern to read its standalone guide and choose an offline model or configure an eligible live run. Ctrl+C cancels the command.
 
 ## CLI mode
 

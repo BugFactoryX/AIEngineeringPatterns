@@ -2,11 +2,11 @@
 
 - [Getting started][setup] gives the SDK, catalog commands, output, and publish instructions.
 - [Pattern index][catalog] describes the thirteen categories and the current development status.
+- [Learning guide](LEARNING_GUIDE.md) leads through the runnable categories with questions to verify.
+- [Pattern comparison](PATTERN_COMPARISON.md) shows related implementation choices and trade-offs.
 - [Architecture][architecture] maps the solution and the offline execution path.
 - [Roadmap][roadmap] describes the planned implementation stages and their review boundary.
-- [Pattern documentation template](
-    PATTERN_TEMPLATE.md
-  ) defines the companion guide for a runnable example.
+- [Pattern documentation template](PATTERN_TEMPLATE.md) defines the companion guide for a runnable example.
 
 ## Governance and verification
 

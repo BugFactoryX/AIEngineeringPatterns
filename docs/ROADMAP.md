@@ -2,6 +2,8 @@
 
 The project advances through separately reviewable implementation stages. The approved planning report keeps acceptance criteria and dependencies for each stage. The catalog's [development status](PATTERN_INDEX.md) follows the actual code and verification.
 
+ETAP 1 through ETAP 7 describe implemented areas. ETAP 8 onward describes planned work. Cross-category catalog listings reuse the same registered implementation.
+
 | Stage | Scope |
 | --- | --- |
 | ETAP 0 | Governance and architecture planning |

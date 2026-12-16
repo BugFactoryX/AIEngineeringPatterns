@@ -8,7 +8,7 @@ The public teaching project must open its catalog and documentation without cred
 
 ## Decision
 
-The initial executable loads a versioned offline catalog. Implemented functionality and planned entries are visible through the same catalog. In future stages, a deterministic fixture provider will be the default for runnable examples. Explicit live activation will select a qualified provider, model, and budget.
+The executable loads a versioned offline catalog that presents Available and Planned patterns together. The deterministic provider is the default for runnable chat examples. Live activation requires an explicit provider, model, and approved budget. Local MCP can use a loopback connection without a live model.
 
 ## Consequences
 

@@ -12,6 +12,6 @@ Record the executable, SDK, platform, mode, corpus or fixture revision, and actu
 
 ## Consequences
 
-An offline PR result verifies the implemented deterministic path. The current CLI makes no live claims. Separate metadata is required for future model, prompt, and provider comparisons.
+An offline PR result verifies the implemented deterministic path. Live adapter availability describes an explicitly admitted integration path. Quality comparisons require a separately qualified provider, model, corpus and measurement record.
 
 [Qualification](../ai/qualification.md) · [Security](../../SECURITY.md)

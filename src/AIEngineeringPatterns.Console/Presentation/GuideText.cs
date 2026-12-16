@@ -16,10 +16,7 @@ internal static class GuideText
         if (guide.LessonMarkdown is { } lesson)
         {
             text.AppendLine();
-            foreach (var line in lesson.ReplaceLineEndings("\n").Split('\n'))
-            {
-                text.AppendLine(plain ? line.TrimStart('#').TrimStart(' ') : line);
-            }
+            text.AppendLine(plain ? RemoveHeadingMarkers(lesson) : lesson);
         }
 
         foreach (var section in guide.Sections)
@@ -29,5 +26,25 @@ internal static class GuideText
         }
 
         return text.ToString().TrimEnd();
+    }
+
+    private static string RemoveHeadingMarkers(string lesson)
+    {
+        var lines = lesson.Split('\n');
+        var inFence = false;
+        for (var index = 0; index < lines.Length; index++)
+        {
+            var line = lines[index];
+            if (line.StartsWith("```", StringComparison.Ordinal))
+            {
+                inFence = !inFence;
+            }
+            else if (!inFence && line.StartsWith("## ", StringComparison.Ordinal))
+            {
+                lines[index] = line[3..];
+            }
+        }
+
+        return string.Join('\n', lines);
     }
 }

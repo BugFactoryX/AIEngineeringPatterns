@@ -23,7 +23,7 @@ lychee --offline --include-fragments=anchor-only '*.md' '.github/**/*.md' 'docs/
 gitleaks dir --config .gitleaks.toml --redact=100 --no-banner .
 ```
 
-Record what ran, including platform, SDK, failures, and NOT VERIFIED checks. For an interactive change, exercise the relevant xUnit menu test. For a package change, check the redistributed dependencies and their notices. The xUnit run settings reject an empty suite.
+Record what ran, including platform, SDK, failures, and NOT VERIFIED checks. For an interactive change, exercise the relevant xUnit menu test. For a structural change, run the project boundary test and review the architecture diagram. A new Available lesson must pass the packaged guide test. For a package change, check the redistributed dependencies and their notices. The xUnit run settings reject an empty suite.
 
 An independent reviewer checks the final implementation state against the [repository rules](docs/engineering-guidelines.md#verification-and-review). A technically green check provides evidence for the scope of that check. The owner approves stage closure after the independent review.
 

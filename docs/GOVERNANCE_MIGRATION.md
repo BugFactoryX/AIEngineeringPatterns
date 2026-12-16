@@ -4,7 +4,7 @@ The foundation was approved for STRICT implementation. The references were revie
 
 ## Rule-by-rule disposition
 
-The [engineering guidelines](engineering-guidelines.md) retain all 94 rule IDs from the pinned DesignPatterns canonical guidelines. Eight rule bodies were changed. Every other rule body was retained. The source and target headings remain linked by subject so the affected rules can be reviewed in context.
+The foundation retained all 94 rule IDs from the pinned DesignPatterns [guidelines](engineering-guidelines.md). At migration, the eight rule bodies below were adapted and the other rule bodies retained. Use the canonical guidelines for the current text.
 
 | Rule | Adaptation and reason |
 | --- | --- |
@@ -27,11 +27,15 @@ The non-numbered changes update the canonical title and solution/test links, rou
 | Root, console, pattern, and test `AGENTS.md` and Copilot adapter | Adapted to the target projects and [root routing](../AGENTS.md). Additional Core, automation, and verification scopes match new boundaries. Exact-path approval, review, Git scope, and STOP rules are retained. |
 | Build, CI, SDK, and packaging | Shared properties retain .NET 10, nullable analysis, and explicit usings. The target adds C# 14, CPM, lock files, audited restore, VSTest empty-run protection, Windows/Linux CI, Lychee local link validation, source secret scanning, xUnit CLI integration tests, and an offline run from the published distribution. The SDK pin accepts patches only in the 10.0.4xx feature band, allowing the installed Windows and Linux SDKs to exercise one feature band. |
 | Git ignore, line endings, and artifacts | Retains the shared output/IDE patterns, adds local credential patterns and LF Git attributes, and uses an ignored work area for publish output and the scanner. |
-| Lesson hierarchy and public navigation | Reuses the source organization without taking its lessons, structural pattern examples, screenshots, or fixture data. Planned catalog entries use shared category notes until they have executable examples. Learning and comparison pages specific to implemented AI lessons belong to later stages. |
+| Lesson hierarchy and public navigation | Reuses the source organization without taking its lessons, structural pattern examples, screenshots, or fixture data. Planned catalog entries use shared category notes until they have executable examples. The repository now has a standalone guide for every Available ID, with category-level entry points and separate learning and comparison pages. |
 | DesignPatterns historical migration | Its IACore archive and project-specific evidence remain historical reference material. This document maps the actual pinned DesignPatterns rules and checked-in target controls. |
 | AICore AI rules | [Target AI governance](ai/engineering-governance.md) expresses independent rules for provider clients, prompts, tools, MCP, evaluation, privacy and budgets. AICore's product catalog rules, named models, Secret/Session paths, and host configuration are outside the target scope. |
 | Branch and review enforcement | Repository Markdown defines the process. The workflow defines enforceable job failures when hosted. Classic DesignPatterns branch-protection details were inaccessible during planning. The target repository hosted status and independent review remain separate evidence. |
 
 The console verifies catalog, help, and documentation through xUnit integration tests. **Prompt Chaining** and **Output Validation** each have one stable ID with two category assignments, for 152 unique entries from 154 catalog mentions.
+
+## Research adaptation
+
+The three supplied governance research reports informed progressive disclosure, risk-based review, and a distinction between rules, workflow and controls. The root file routes work and states invariants. Scoped files describe the differences that matter inside their directories. The two canonical guidelines own durable rules, and the existing .NET, xUnit, and workflow checks enforce the subsets they measure. Independent review and owner decisions remain part of the workflow.
 
 [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [CI controls](../.github/workflows/README.md)

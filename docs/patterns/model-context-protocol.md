@@ -1,53 +1,57 @@
 # Model Context Protocol lessons
 
+Observe SDK-backed peers, transport, negotiation and scoped local operations without external services.
+
 ## MCP Server
 
-Start the local inventory server and inspect what it publishes through the official SDK. The catalog peer offers a read tool, a resource, and a prompt.
+[Read the MCP Server guide](mcp-server.md)
 
 ## MCP Client
 
-Connect to an approved peer, verify its identity and negotiated version, read the tool offer, then close the connection.
+[Read the MCP Client guide](mcp-client.md)
 
 ## STDIO Transport
 
-The client starts the packaged server as a child process with a minimal environment and owns shutdown. The SDK handles protocol messages over the child's standard input and output.
+[Read the STDIO Transport guide](stdio-transport.md)
 
 ## Streamable HTTP Transport
 
-Connect to an authenticated IPv4 loopback endpoint. The SDK serves discovery-based requests and initialize-based sessions on the same endpoint.
+[Read the Streamable HTTP Transport guide](streamable-http-transport.md)
 
 ## Tool Discovery
 
-List tools from a selected server. Their qualified identifiers include the registered peer name so identical tool names stay distinct.
+[Read the Tool Discovery guide](tool-discovery.md)
 
 ## Resource Discovery
 
-List resources and read the selected peer's stock guide. The client treats its contents as display data within the local resource boundary.
+[Read the Resource Discovery guide](resource-discovery.md)
 
 ## Prompt Discovery
 
-List and read a prompt from the catalog peer. Its text is displayed as data under the server's advertised prompt capability.
+[Read the Prompt Discovery guide](prompt-discovery.md)
 
 ## MCP Tool Execution
 
-The deterministic model proposes the read tool. The existing tool runtime validates and authorizes it, then the SDK client executes it on the local server. The model summarizes the validated result.
+[Read the MCP Tool Execution guide](mcp-tool-execution.md)
 
 ## MCP Capability Negotiation
 
-Connect a 2025-11-25 initialize client and a 2026-07-28 discovery client to the same loopback endpoint and inspect their capabilities and session modes.
+[Read the MCP Capability Negotiation guide](mcp-capability-negotiation.md)
 
 ## Multiple MCP Servers
 
-Connect to the catalog and reference peers concurrently. Each connection owns its session and tool namespace.
+[Read the Multiple MCP Servers guide](multiple-mcp-servers.md)
 
 ## MCP Authentication and Authorization
 
-An unauthenticated HTTP request gets a challenge. The browse credential can discover tools, and the server denies its attempt to execute a tool.
+[Read the MCP Authentication and Authorization guide](mcp-authentication-and-authorization.md)
 
 ## MCP Error Handling
 
-Send a known numeric SKU fixture to the local server. Observe its MCP parameter error as a typed application outcome.
+[Read the MCP Error Handling guide](mcp-error-handling.md)
 
 ## MCP Permission Boundaries
 
-Discovery leaves the client in a browse-only scope. The menu can ask for approval of a separate read operation. The CLI accepts `--approve-tool catalog/lookup_product:KIT-1042` for the catalog peer.
+[Read the MCP Permission Boundaries guide](mcp-permission-boundaries.md)
+
+[Pattern index](../PATTERN_INDEX.md)

@@ -1,18 +1,23 @@
 # Pattern guide template
 
-Name the actual registered pattern and link to its category, implementation, and test evidence. A Planned catalog entry has category notes. Give a pattern a dedicated guide when the runner can be exercised.
+Name the registered pattern and put its guide in `docs/patterns/<pattern-id>.md`. The first line is `# <catalog name>`, followed by the availability and ID. Include every heading below. Document a runnable example only after the runner and its applicable tests pass. Planned patterns use category notes.
 
 | Heading | Evidence to include |
 | --- | --- |
-| Problem statement | A recurring problem and the condition that makes the pattern worthwhile. |
-| Technical background and pattern overview | Intended contract, necessary terms, prerequisites, and trade-offs. |
-| Architecture diagram and implementation walkthrough | Mermaid roles and messages that follow the current source, with links to the real runner and the important decisions. |
-| Prompt and tool contracts | Effective prompt revision, schema, capability checks, trust boundaries, and effect policy where applicable. |
-| Execution instructions and offline example | The published CLI command and observed deterministic behavior. Identify fixtures and simulated measurements. |
-| Live example | Explicit profile, qualified endpoint, model, limits and run evidence where available. |
-| Evaluation methodology | Baseline, representative cases, success and failure states, and evidence limits. |
-| Security, performance, and cost considerations | Relevant controls, measurements, risks, and operating assumptions. |
-| Advantages, disadvantages, and common mistakes | Concrete consequences and when to use the pattern or a simpler alternative. |
-| Further reading | Primary specifications, official SDK sources, and related lessons. |
+| Problem Statement | The concrete recurring problem. |
+| Technical Background | The needed terms, contracts and prerequisites. |
+| Pattern Overview | The pattern's role in this runnable lesson. |
+| Architecture Diagram | A Mermaid flow tracing real components or data from the implementation. |
+| Implementation Walkthrough | The scenario and significant decisions in execution order. |
+| Relevant Source Files | Relative links to the actual owning code and assets. |
+| Execution Instructions | The offline command, menu location and any qualified live setup. |
+| Example Output | Observed fixture evidence. Identify simulated, estimated and variable values where relevant. |
+| Testing | Useful unit and integration test coverage and test paths. |
+| Advantages and Disadvantages | A concrete trade-off in the implementation. |
+| Security Considerations | Input and output trust boundaries, authorization and side effects where relevant. |
+| Performance Considerations | The main resource costs and limits. State the scope of any measurements. |
+| Common Mistakes | An implementation error and its likely consequence. |
+| When to Use | The condition that justifies this pattern. |
+| When Not to Use | A scenario where a simpler or different approach serves the task. |
 
 [Pattern index](PATTERN_INDEX.md) · [Qualification](ai/qualification.md)

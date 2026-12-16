@@ -2,7 +2,7 @@
 
 Use [Getting started](GETTING_STARTED.md#cli-mode) to list or filter the catalog. The [versioned catalog data](../src/AIEngineeringPatterns.Patterns/Catalog/catalog.json) records every entry and stable ID. A shared entry can belong to more than one category. Seventy-three entries are **Available** across LLM Integration, Prompt Engineering, Structured Output, Tool Calling, Model Context Protocol, Retrieval-Augmented Generation, and Context and Memory. An entry stays **Planned** until it has a runner, guide, and applicable tests.
 
-Each category section describes its learning scope. Available entries also include a lesson guide.
+Each category section links to its runnable lessons. Every Available ID has a standalone guide in the distribution. For any catalog entry, `aipatterns docs <pattern-id>` opens its packaged documentation.
 
 ## LLM Integration
 

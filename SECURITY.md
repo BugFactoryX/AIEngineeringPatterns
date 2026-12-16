@@ -8,4 +8,4 @@ The retrieval lessons authorize synthetic documents before parsing or scoring. O
 
 The memory demos use fictional owners and synthetic transcripts. The stores scope every operation to an owner and session, apply expiry, and offer explicit session deletion. The host projects validated facts into model input and renders accepted outcomes. [Conversation memory boundary](docs/ARCHITECTURE.md#conversation-memory)
 
-The project CI checks dependency advisories and scans the source tree for secrets. The [AI governance rules](docs/ai/engineering-governance.md) define the security boundaries for model providers, tools, local MCP peers, retrieval, and memory.
+The project CI checks direct and transitive NuGet advisories and scans the configured source scope for secrets. The [verification commands](CONTRIBUTING.md#verification) identify the tools and local checks. The [AI governance rules](docs/ai/engineering-governance.md) define the security boundaries for model providers, tools, local MCP peers, retrieval, and memory.

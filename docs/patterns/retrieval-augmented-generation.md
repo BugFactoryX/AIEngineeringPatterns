@@ -1,61 +1,65 @@
 # Retrieval-Augmented Generation lessons
 
+Index the packaged synthetic documents, compare actual rankings and validate citations against supplied facts.
+
 ## Basic RAG
 
-Ask for the Harbor kit stock. The demo parses packaged Markdown, searches the authorized chunks, selects a typed stock fact, and dispatches a single buffered fixture request. Compare the rendered answer with the cited document and line.
+[Read the Basic RAG guide](basic-rag.md)
 
 ## Semantic Search
 
-Search for “Quay supply.” The fixture maps quay to the same concept as harbor and supply to the same concept as stock. Inspect the positive cosine score for a chunk with no exact query terms. This checks the configured concept mapping and retrieval path.
+[Read the Semantic Search guide](semantic-search.md)
 
 ## Vector Search
 
-Search the in-memory chunk vector index for Trail stock. Compare the vectors with their cosine scores. Zero and nonpositive similarities contribute no vector hits, and equal scores use the stable chunk ID.
+[Read the Vector Search guide](vector-search.md)
 
 ## Keyword Search
 
-Search for Harbor storage degrees and inspect BM25 scores. Frequent terms score differently from rare terms. The scoring collection includes only authorized documents that match the metadata filter.
+[Read the Keyword Search guide](keyword-search.md)
 
 ## Hybrid Search
 
-Compare BM25 and cosine scores for Harbor dispatch. Reciprocal rank fusion combines rank positions using a fixed constant of 60. The lesson shows the fused order and the order after reranking.
+[Read the Hybrid Search guide](hybrid-search.md)
 
 ## Document Chunking
 
-Compare the Harbor inventory Markdown with its 108-character chunks. Each chunk preserves the lines that support its facts and has an ID derived from the source and section order.
+[Read the Document Chunking guide](document-chunking.md)
 
 ## Embedding Generation
 
-Inspect the query embedding, a returned chunk embedding, and the fixture revision. The offline provider marks a small fixed vocabulary of synthetic concepts. Its output qualifies deterministic plumbing and supports repeatable tests.
+[Read the Embedding Generation guide](embedding-generation.md)
 
 ## Metadata Filtering
 
-Search equipment documents for stock. Inspect the IDs admitted to both indexes and the excluded bulletin. Workspace and reader access apply before the topic filter and scoring.
+[Read the Metadata Filtering guide](metadata-filtering.md)
 
 ## Query Rewriting
 
-Search for “wkshp hrs” and compare the normalized query with “repair opening.” The replacement table operates on whole terms before keyword retrieval.
+[Read the Query Rewriting guide](query-rewriting.md)
 
 ## Query Expansion
 
-Search for “Ridge shipping.” The original terms remain in the query and the search also considers trail and dispatch. Inspect the added terms and ranked chunks.
+[Read the Query Expansion guide](query-expansion.md)
 
 ## Reranking
 
-Compare the first-pass lexical rank of the Harbor bulletin with the second-pass rank of the validated stock fact. The reranker uses the requested subject and fact field. Retrieval scores and both orders remain visible.
+[Read the Reranking guide](reranking.md)
 
 ## Context Assembly
 
-Inspect the projection submitted to the model. The context admits complete facts and their source IDs within UTF-8 and estimated input-token limits. The run can abstain when no complete fact fits.
+[Read the Context Assembly guide](context-assembly.md)
 
 ## Citation Grounding
 
-Ask for the Trail kit warranty. The fixture returns a citation ID and value. The host checks both against the same submitted fact before displaying an answer, and traces the accepted ID to its original source line.
+[Read the Citation Grounding guide](citation-grounding.md)
 
 ## Retrieval Evaluation
 
-Compare actual keyword, vector, and hybrid rankings against fixed document labels. The evaluator reports Precision, Recall, Precision@3, Recall@3 and Mean Reciprocal Rank, plus exact metadata filter checks and known citation-gate decisions. Missing denominators are represented as null in case scores. The measured gate accuracy applies to the packaged fixtures.
+[Read the Retrieval Evaluation guide](retrieval-evaluation.md)
 
 ## Contextual Retrieval
 
-Compare the same Trail dispatch search against body-only chunks and chunks indexed with their document title, heading, and registered subject. That added text helps retrieve a shipping paragraph that omits its subject.
+[Read the Contextual Retrieval guide](contextual-retrieval.md)
+
+[Pattern index](../PATTERN_INDEX.md)

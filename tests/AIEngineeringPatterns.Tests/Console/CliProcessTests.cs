@@ -251,12 +251,24 @@ public sealed class CliProcessTests
     [Fact]
     public async Task EachAvailablePatternHasAPackagedLesson()
     {
+        string[] headings =
+        [
+            "Problem Statement", "Technical Background", "Pattern Overview", "Architecture Diagram",
+            "Implementation Walkthrough", "Relevant Source Files", "Execution Instructions", "Example Output", "Testing",
+            "Advantages and Disadvantages", "Security Considerations", "Performance Considerations", "Common Mistakes",
+            "When to Use", "When Not to Use"
+        ];
         var catalog = PlannedCatalog.Load();
         var documentation = new PatternDocumentation(catalog, AppContext.BaseDirectory);
         foreach (var pattern in catalog.Patterns.Where(pattern => pattern.Status == PatternStatus.Available))
         {
             var guide = await documentation.ReadAsync(pattern, CancellationToken.None);
-            Assert.False(string.IsNullOrWhiteSpace(guide.LessonMarkdown));
+            var lesson = Assert.IsType<string>(guide.LessonMarkdown);
+            Assert.StartsWith($"**Available** · `{pattern.Id}`", lesson, StringComparison.Ordinal);
+            Assert.Equal(headings, lesson.Split('\n')
+                .Where(line => line.StartsWith("## ", StringComparison.Ordinal))
+                .Select(line => line[3..]));
+            Assert.Contains("```mermaid\nflowchart LR\n", lesson, StringComparison.Ordinal);
         }
     }
 

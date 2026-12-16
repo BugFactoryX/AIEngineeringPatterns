@@ -1,4 +1,4 @@
-namespace AIEngineeringPatterns.Tests.Runtime;
+namespace AIEngineeringPatterns.Tests.StructuredOutput;
 
 public sealed class StructuredPatternTests
 {
