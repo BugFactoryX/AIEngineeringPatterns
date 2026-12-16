@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>aipatterns-mcp-client</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.Core" />
+    <InternalsVisibleTo Include="AIEngineeringPatterns.Tests" />
+    <ProjectReference Include="../AIEngineeringPatterns.Mcp.Server/AIEngineeringPatterns.Mcp.Server.csproj" />
+  </ItemGroup>
+</Project>

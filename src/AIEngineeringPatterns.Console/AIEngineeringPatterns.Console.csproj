@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>aipatterns</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console" />
+    <ProjectReference Include="../AIEngineeringPatterns.Mcp.Client/AIEngineeringPatterns.Mcp.Client.csproj" />
+    <ProjectReference Include="../AIEngineeringPatterns.Core/AIEngineeringPatterns.Core.csproj" />
+    <ProjectReference Include="../AIEngineeringPatterns.Patterns/AIEngineeringPatterns.Patterns.csproj" />
+    <ProjectReference Include="../AIEngineeringPatterns.Providers/AIEngineeringPatterns.Providers.csproj" />
+    <Content Include="../../LICENSE" Link="LICENSE"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../licenses/THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

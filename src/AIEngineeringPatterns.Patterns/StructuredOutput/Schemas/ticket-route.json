@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {"type": "string", "enum": ["delivery", "billing", "technical"]},
+    "priority": {"type": "string", "enum": ["standard", "urgent"]},
+    "reference": {"type": ["string", "null"]}
+  },
+  "required": ["category", "priority", "reference"],
+  "additionalProperties": false
+}

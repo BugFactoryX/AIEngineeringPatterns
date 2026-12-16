@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AIEngineeringPatterns.Core/AIEngineeringPatterns.Core.csproj" />
+    <Project Path="src/AIEngineeringPatterns.Patterns/AIEngineeringPatterns.Patterns.csproj" />
+    <Project Path="src/AIEngineeringPatterns.Providers/AIEngineeringPatterns.Providers.csproj" />
+    <Project Path="src/AIEngineeringPatterns.Console/AIEngineeringPatterns.Console.csproj" />
+    <Project Path="src/AIEngineeringPatterns.Mcp.Server/AIEngineeringPatterns.Mcp.Server.csproj" />
+    <Project Path="src/AIEngineeringPatterns.Mcp.Client/AIEngineeringPatterns.Mcp.Client.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AIEngineeringPatterns.Tests/AIEngineeringPatterns.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="JsonSchema.Net" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <ProjectReference Include="../AIEngineeringPatterns.Core/AIEngineeringPatterns.Core.csproj" />
+    <EmbeddedResource Include="Catalog/catalog.json" LogicalName="AIEngineeringPatterns.Patterns.Catalog.catalog.json" />
+    <EmbeddedResource Include="PromptEngineering/Prompts/*.md" />
+    <EmbeddedResource Include="StructuredOutput/Schemas/*.json" />
+    <EmbeddedResource Include="ToolCalling/Schemas/*.json" />
+    <EmbeddedResource Include="Retrieval/Documents/*.md" />
+    <InternalsVisibleTo Include="AIEngineeringPatterns.Tests" />
+    <Content Include="../../docs/patterns/*.md" Link="Docs/patterns/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../docs/PATTERN_INDEX.md" Link="Docs/PATTERN_INDEX.md"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

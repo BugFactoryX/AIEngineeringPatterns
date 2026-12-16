@@ -1,0 +1,1 @@
+{"type":"object","properties":{"sku":{"type":"string","pattern":"^KIT-[0-9]{4}$"}},"required":["sku"],"additionalProperties":false}

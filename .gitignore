@@ -1,0 +1,24 @@
+# Build and test outputs
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+artifacts/
+*.trx
+
+# Local IDE and machine settings
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+.DS_Store
+Thumbs.db
+
+# Local credentials and settings
+.env
+.env.*
+!.env.example
+*.local.json
+*.pfx
+*.pem

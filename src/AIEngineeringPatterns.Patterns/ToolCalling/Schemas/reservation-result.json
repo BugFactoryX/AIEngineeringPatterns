@@ -1,0 +1,1 @@
+{"type":"object","properties":{"sku":{"type":"string"},"reference":{"type":"string"},"status":{"type":"string","const":"simulated"}},"required":["sku","reference","status"],"additionalProperties":false}

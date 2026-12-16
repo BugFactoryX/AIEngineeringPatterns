@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>aipatterns-mcp-server</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+    <ProjectReference Include="../AIEngineeringPatterns.Patterns/AIEngineeringPatterns.Patterns.csproj" />
+  </ItemGroup>
+</Project>

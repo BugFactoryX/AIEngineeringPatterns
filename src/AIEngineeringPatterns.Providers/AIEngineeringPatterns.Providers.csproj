@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../AIEngineeringPatterns.Core/AIEngineeringPatterns.Core.csproj" />
+    <PackageReference Include="OpenAI" />
+    <InternalsVisibleTo Include="AIEngineeringPatterns.Tests" />
+  </ItemGroup>
+</Project>

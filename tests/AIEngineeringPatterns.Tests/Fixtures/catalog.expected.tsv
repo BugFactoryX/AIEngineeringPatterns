@@ -1,0 +1,153 @@
+id	name	categories	status
+provider-abstraction	Provider Abstraction	llm-integration	Available
+model-adapter	Model Adapter	llm-integration	Available
+model-factory	Model Factory	llm-integration	Planned
+model-routing	Model Routing	llm-integration	Planned
+model-fallback	Model Fallback	llm-integration	Planned
+capability-based-model-selection	Capability-Based Model Selection	llm-integration	Planned
+streaming-responses	Streaming Responses	llm-integration	Available
+multi-model-orchestration	Multi-Model Orchestration	llm-integration	Planned
+local-vs-cloud-model-integration	Local vs. Cloud Model Integration	llm-integration	Planned
+prompt-template	Prompt Template	prompt-engineering	Available
+prompt-composition	Prompt Composition	prompt-engineering	Available
+prompt-versioning	Prompt Versioning	prompt-engineering	Available
+system-prompt-separation	System Prompt Separation	prompt-engineering	Available
+few-shot-prompting	Few-Shot Prompting	prompt-engineering	Available
+zero-shot-prompting	Zero-Shot Prompting	prompt-engineering	Available
+context-injection	Context Injection	prompt-engineering	Available
+prompt-chaining	Prompt Chaining	prompt-engineering,ai-agents	Available
+prompt-optimization	Prompt Optimization	prompt-engineering	Available
+structured-instructions	Structured Instructions	prompt-engineering	Available
+json-output	JSON Output	structured-output	Available
+json-schema-validation	JSON Schema Validation	structured-output	Available
+typed-structured-output	Typed Structured Output	structured-output	Available
+output-parsing	Output Parsing	structured-output	Available
+output-validation	Output Validation	structured-output,ai-security-and-guardrails	Available
+invalid-output-recovery	Invalid Output Recovery	structured-output	Available
+schema-constrained-generation	Schema-Constrained Generation	structured-output	Available
+extract-validate-transform	Extract-Validate-Transform	structured-output	Available
+deterministic-business-validation	Deterministic Business Validation	structured-output	Available
+basic-tool-calling	Basic Tool Calling	tool-calling	Available
+sequential-tool-calling	Sequential Tool Calling	tool-calling	Available
+parallel-tool-calling	Parallel Tool Calling	tool-calling	Available
+conditional-tool-selection	Conditional Tool Selection	tool-calling	Available
+tool-registry	Tool Registry	tool-calling	Available
+tool-argument-validation	Tool Argument Validation	tool-calling	Available
+tool-result-processing	Tool Result Processing	tool-calling	Available
+dynamic-tool-discovery	Dynamic Tool Discovery	tool-calling	Available
+tool-execution-authorization	Tool Execution Authorization	tool-calling	Available
+tool-retry-and-error-handling	Tool Retry and Error Handling	tool-calling	Available
+tool-call-deduplication	Tool Call Deduplication	tool-calling	Available
+human-approval-before-tool-execution	Human Approval Before Tool Execution	tool-calling	Available
+mcp-server	MCP Server	model-context-protocol	Available
+mcp-client	MCP Client	model-context-protocol	Available
+stdio-transport	STDIO Transport	model-context-protocol	Available
+streamable-http-transport	Streamable HTTP Transport	model-context-protocol	Available
+tool-discovery	Tool Discovery	model-context-protocol	Available
+resource-discovery	Resource Discovery	model-context-protocol	Available
+prompt-discovery	Prompt Discovery	model-context-protocol	Available
+mcp-tool-execution	MCP Tool Execution	model-context-protocol	Available
+mcp-capability-negotiation	MCP Capability Negotiation	model-context-protocol	Available
+multiple-mcp-servers	Multiple MCP Servers	model-context-protocol	Available
+mcp-authentication-and-authorization	MCP Authentication and Authorization	model-context-protocol	Available
+mcp-error-handling	MCP Error Handling	model-context-protocol	Available
+mcp-permission-boundaries	MCP Permission Boundaries	model-context-protocol	Available
+basic-rag	Basic RAG	retrieval-augmented-generation	Available
+semantic-search	Semantic Search	retrieval-augmented-generation	Available
+vector-search	Vector Search	retrieval-augmented-generation	Available
+keyword-search	Keyword Search	retrieval-augmented-generation	Available
+hybrid-search	Hybrid Search	retrieval-augmented-generation	Available
+document-chunking	Document Chunking	retrieval-augmented-generation	Available
+embedding-generation	Embedding Generation	retrieval-augmented-generation	Available
+metadata-filtering	Metadata Filtering	retrieval-augmented-generation	Available
+query-rewriting	Query Rewriting	retrieval-augmented-generation	Available
+query-expansion	Query Expansion	retrieval-augmented-generation	Available
+reranking	Reranking	retrieval-augmented-generation	Available
+context-assembly	Context Assembly	retrieval-augmented-generation	Available
+citation-grounding	Citation Grounding	retrieval-augmented-generation	Available
+retrieval-evaluation	Retrieval Evaluation	retrieval-augmented-generation	Available
+contextual-retrieval	Contextual Retrieval	retrieval-augmented-generation	Available
+agent-loop	Agent Loop	ai-agents	Planned
+routing	Routing	ai-agents	Planned
+parallelization	Parallelization	ai-agents	Planned
+orchestrator-worker	Orchestrator-Worker	ai-agents	Planned
+evaluator-optimizer	Evaluator-Optimizer	ai-agents	Planned
+planner-executor	Planner-Executor	ai-agents	Planned
+react-style-tool-orchestration	ReAct-style Tool Orchestration	ai-agents	Planned
+multi-agent-collaboration	Multi-Agent Collaboration	ai-agents	Planned
+supervisor-worker	Supervisor-Worker	ai-agents	Planned
+human-in-the-loop	Human-in-the-Loop	ai-agents	Planned
+agent-handoff	Agent Handoff	ai-agents	Planned
+conversation-history	Conversation History	context-and-memory	Available
+sliding-window	Sliding Window	context-and-memory	Available
+context-window-management	Context Window Management	context-and-memory	Available
+token-budget-management	Token Budget Management	context-and-memory	Available
+conversation-summarization	Conversation Summarization	context-and-memory	Available
+session-based-memory	Session-Based Memory	context-and-memory	Available
+persistent-memory	Persistent Memory	context-and-memory	Available
+semantic-memory	Semantic Memory	context-and-memory	Available
+user-context-isolation	User Context Isolation	context-and-memory	Available
+memory-retrieval	Memory Retrieval	context-and-memory	Available
+context-pruning	Context Pruning	context-and-memory	Available
+golden-dataset	Golden Dataset	ai-evaluation-and-testing	Planned
+deterministic-test-fixtures	Deterministic Test Fixtures	ai-evaluation-and-testing	Planned
+regression-testing	Regression Testing	ai-evaluation-and-testing	Planned
+tool-calling-accuracy	Tool Calling Accuracy	ai-evaluation-and-testing	Planned
+structured-output-accuracy	Structured Output Accuracy	ai-evaluation-and-testing	Planned
+semantic-similarity-evaluation	Semantic Similarity Evaluation	ai-evaluation-and-testing	Planned
+groundedness-evaluation	Groundedness Evaluation	ai-evaluation-and-testing	Planned
+retrieval-precision-and-recall	Retrieval Precision and Recall	ai-evaluation-and-testing	Planned
+llm-as-a-judge	LLM-as-a-Judge	ai-evaluation-and-testing	Planned
+human-evaluation	Human Evaluation	ai-evaluation-and-testing	Planned
+provider-comparison	Provider Comparison	ai-evaluation-and-testing	Planned
+model-benchmarking	Model Benchmarking	ai-evaluation-and-testing	Planned
+prompt-a-b-testing	Prompt A/B Testing	ai-evaluation-and-testing	Planned
+repeated-trial-evaluation	Repeated Trial Evaluation	ai-evaluation-and-testing	Planned
+token-counting	Token Counting	ai-performance-and-cost	Planned
+token-budgeting	Token Budgeting	ai-performance-and-cost	Planned
+prompt-caching	Prompt Caching	ai-performance-and-cost	Planned
+semantic-caching	Semantic Caching	ai-performance-and-cost	Planned
+response-caching	Response Caching	ai-performance-and-cost	Planned
+streaming-latency	Streaming Latency	ai-performance-and-cost	Planned
+time-to-first-token	Time to First Token	ai-performance-and-cost	Planned
+tokens-per-second	Tokens per Second	ai-performance-and-cost	Planned
+model-timeout	Model Timeout	ai-performance-and-cost	Planned
+concurrent-requests	Concurrent Requests	ai-performance-and-cost	Planned
+request-batching	Request Batching	ai-performance-and-cost	Planned
+cost-estimation	Cost Estimation	ai-performance-and-cost	Planned
+cost-limits	Cost Limits	ai-performance-and-cost	Planned
+small-model-routing	Small Model Routing	ai-performance-and-cost	Planned
+local-vs-cloud-inference-comparison	Local vs. Cloud Inference Comparison	ai-performance-and-cost	Planned
+input-validation	Input Validation	ai-security-and-guardrails	Planned
+prompt-injection-defense	Prompt Injection Defense	ai-security-and-guardrails	Planned
+indirect-prompt-injection-defense	Indirect Prompt Injection Defense	ai-security-and-guardrails	Planned
+tool-allowlisting	Tool Allowlisting	ai-security-and-guardrails	Planned
+least-privilege-tool-access	Least-Privilege Tool Access	ai-security-and-guardrails	Planned
+human-approval-gates	Human Approval Gates	ai-security-and-guardrails	Planned
+sensitive-data-redaction	Sensitive Data Redaction	ai-security-and-guardrails	Planned
+pii-protection	PII Protection	ai-security-and-guardrails	Planned
+session-isolation	Session Isolation	ai-security-and-guardrails	Planned
+secret-protection	Secret Protection	ai-security-and-guardrails	Planned
+rate-limiting	Rate Limiting	ai-security-and-guardrails	Planned
+ai-audit-logging	AI Audit Logging	ai-security-and-guardrails	Planned
+untrusted-document-handling	Untrusted Document Handling	ai-security-and-guardrails	Planned
+llm-request-metrics	LLM Request Metrics	ai-observability	Planned
+token-usage-monitoring	Token Usage Monitoring	ai-observability	Planned
+ttft-monitoring	TTFT Monitoring	ai-observability	Planned
+end-to-end-latency	End-to-End Latency	ai-observability	Planned
+tool-execution-tracing	Tool Execution Tracing	ai-observability	Planned
+model-error-tracking	Model Error Tracking	ai-observability	Planned
+conversation-correlation	Conversation Correlation	ai-observability	Planned
+ai-request-cost-monitoring	AI Request Cost Monitoring	ai-observability	Planned
+model-quality-monitoring	Model Quality Monitoring	ai-observability	Planned
+opentelemetry-integration	OpenTelemetry Integration	ai-observability	Planned
+multimodal-input	Multimodal Input	advanced-ai-engineering	Planned
+vision-based-extraction	Vision-Based Extraction	advanced-ai-engineering	Planned
+document-understanding	Document Understanding	advanced-ai-engineering	Planned
+voice-integration	Voice Integration	advanced-ai-engineering	Planned
+embedding-model-comparison	Embedding Model Comparison	advanced-ai-engineering	Planned
+local-inference	Local Inference	advanced-ai-engineering	Planned
+vllm-integration	vLLM Integration	advanced-ai-engineering	Planned
+lora-adapter-integration	LoRA Adapter Integration	advanced-ai-engineering	Planned
+fine-tuning-dataset-preparation	Fine-Tuning Dataset Preparation	advanced-ai-engineering	Planned
+model-quantization-comparison	Model Quantization Comparison	advanced-ai-engineering	Planned

@@ -1,0 +1,8 @@
+title = "AIEngineeringPatterns"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Skip Git internals and generated build and verification output"
+paths = ['''(^|[\\/])(?:\.git|bin|obj|artifacts|TestResults)([\\/]|$)''']
