@@ -2,7 +2,7 @@
 
 # AIEngineeringPatterns
 
-Runnable AI Engineering Patterns in **C# and .NET 10**. Follow an LLM request from model capability admission to a typed result, then trace tool execution, SDK-backed MCP, retrieval and conversation memory in the same application. Every Available pattern has an offline demonstration, xUnit coverage and a standalone guide.
+AIEngineeringPatterns is a **C# and .NET 10** teaching project for LLM integration, prompt engineering, structured output, tool calling, Model Context Protocol (MCP), retrieval-augmented generation (RAG) and conversation memory. Follow a model request from capability admission to a typed result and trace its execution in the same application. Every Available pattern has an offline demonstration, xUnit coverage and a standalone guide.
 
 [![C# 14](https://img.shields.io/badge/C%23-14-512BD4)](Directory.Build.props)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](global.json)
@@ -17,6 +17,8 @@ Runnable AI Engineering Patterns in **C# and .NET 10**. Follow an LLM request fr
 Install Git and a .NET 10 SDK in the **10.0.4xx** feature band. The framework-dependent distribution needs the .NET and ASP.NET Core 10 runtimes. [SDK selection](global.json)
 
 ```sh
+git clone https://github.com/BugFactoryX/AIEngineeringPatterns.git
+cd AIEngineeringPatterns
 dotnet restore AIEngineeringPatterns.slnx --locked-mode --configfile NuGet.Config -p:NuGetAudit=true -p:NuGetAuditMode=all
 dotnet build AIEngineeringPatterns.slnx -c Release --no-restore
 dotnet run --project src/AIEngineeringPatterns.Console -c Release --no-build
@@ -48,40 +50,9 @@ The AI Agents category currently links to the shared, fixed Prompt Chaining work
 
 ## Spectre.Console
 
-![Main menu with Browse categories, View pattern catalog, Development status and Exit](docs/assets/screenshots/main-menu.png)
+Use the interactive console to browse categories, check pattern availability, open packaged guides and run offline demonstrations. Tool Calling, MCP and RAG lessons expose local execution evidence, including authorized tool proposals, MCP capability negotiation and ranked retrieval with cited synthetic answers.
 
-<details>
-<summary>Browse categories, choose a pattern and select a provider</summary>
-
-![The AI Engineering category list in Spectre.Console](docs/assets/screenshots/pattern-categories.png)
-
-![The LLM Integration pattern chooser with availability labels](docs/assets/screenshots/pattern-selection.png)
-
-![The live provider choice before any request is authorized](docs/assets/screenshots/provider-selection.png)
-
-</details>
-
-<details>
-<summary>Read a guide and inspect execution results</summary>
-
-![Documentation view showing a packaged standalone pattern guide](docs/assets/screenshots/documentation.png)
-
-![Streaming fixture result with latency, chunk count and simulated usage](docs/assets/screenshots/execution-results.png)
-
-</details>
-
-<details>
-<summary>Compare Tool Calling, MCP and RAG demonstrations</summary>
-
-![Tool proposals and execution evidence for two synthetic catalog reads](docs/assets/screenshots/tool-calling.png)
-
-![Local MCP capability negotiation with both SDK client profiles](docs/assets/screenshots/mcp.png)
-
-![RAG query, ranked chunks and the cited synthetic answer](docs/assets/screenshots/rag.png)
-
-</details>
-
-Screens show the local application and its fixture evidence. Provider selection stops before a real request.
+[Getting started](docs/GETTING_STARTED.md) · [Local MCP](docs/GETTING_STARTED.md#local-mcp) · [Local retrieval](docs/GETTING_STARTED.md#local-retrieval)
 
 ## CLI usage
 
@@ -152,6 +123,10 @@ The CI definition uses Windows and Linux for audited restore, Release build, tes
 ## Documentation and contributing
 
 [Documentation home](docs/README.md) · [Roadmap](docs/ROADMAP.md) · [Architecture decisions](docs/adr/README.md) · [Contributing](CONTRIBUTING.md)
+
+## Related Projects
+
+- [AICore](https://github.com/BugFactoryX/AICore) — A modular .NET platform applying LLM orchestration, validated catalog search, OpenAI and Ollama integration, and MCP-based benchmark inspection.
 
 ## License
 
