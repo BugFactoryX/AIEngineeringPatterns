@@ -38,6 +38,11 @@ internal static class RagGrounding
         RunConfiguration configuration, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        if (search.Scope != corpus.Scope || !string.Equals(search.CorpusFingerprint, corpus.Fingerprint, StringComparison.Ordinal))
+        {
+            throw new ArgumentException("The retrieval result does not belong to the authorized corpus.", nameof(search));
+        }
+
         if (search.BeforeRerank.Count == 0)
         {
             return new RagContext(RagContextStatus.NoHits, 0);

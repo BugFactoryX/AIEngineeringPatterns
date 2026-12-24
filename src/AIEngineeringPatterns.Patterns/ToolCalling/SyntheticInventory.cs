@@ -83,15 +83,17 @@ public static class SyntheticInventory
 
         public ToolDefinition Definition => definition;
 
-        public bool ValidateOutput(JsonElement output) => _output.Evaluate(output).IsValid;
+        public bool ValidateOutput(JsonElement output) => MatchesSchema(output, _output);
 
         public ToolBinding? Bind(JsonElement arguments)
         {
-            if (!_input.Evaluate(arguments).IsValid || arguments.Deserialize<ProductRequest>(DisplayJson) is not { } typed)
+            if (!MatchesSchema(arguments, _input) || !arguments.TryGetProperty("sku", out var skuValue) ||
+                skuValue.ValueKind != JsonValueKind.String || skuValue.GetString() is not { } sku)
             {
                 return null;
             }
 
+            var typed = new ProductRequest(sku);
             return new ToolBinding(typed.Sku, JsonSerializer.SerializeToElement(typed, DisplayJson), async (invocation, token) =>
             {
                 var response = await execute(typed, invocation, token);
@@ -103,6 +105,26 @@ public static class SyntheticInventory
                 var data = JsonSerializer.SerializeToElement(response.Value, DisplayJson);
                 return new ToolResponse(ToolOutcome.Succeeded, new ToolOutput(data, response.RelatedTarget));
             });
+        }
+
+        private static bool MatchesSchema(JsonElement value, JsonSchema schema)
+        {
+            try
+            {
+                if (value.ValueKind != JsonValueKind.Object)
+                {
+                    return false;
+                }
+
+                // The registered inventory schemas contain scalar properties. Check decoded names and strings before evaluating them.
+                var names = new HashSet<string>(StringComparer.Ordinal);
+                return value.EnumerateObject().All(property => names.Add(property.Name) &&
+                    (property.Value.ValueKind != JsonValueKind.String || property.Value.GetString() is not null)) && schema.Evaluate(value).IsValid;
+            }
+            catch (Exception error) when (error is JsonException or InvalidOperationException or ArgumentException)
+            {
+                return false;
+            }
         }
     }
 }

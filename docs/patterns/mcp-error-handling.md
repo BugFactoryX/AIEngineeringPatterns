@@ -50,17 +50,19 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "The local peer rejected a numeric SKU with an MCP parameter error.",
-  "connection": {
-    "peer": "catalog",
-    "transport": "Stdio",
-    "negotiatedVersion": "2025-11-25",
-    "tools": true,
-    "resources": true,
-    "prompts": true,
-    "statefulSession": false
-  },
-  "diagnostic": "InvalidToolArguments",
-  "dispatched": false
+  "value": {
+    "connection": {
+      "peer": "catalog",
+      "transport": "Stdio",
+      "negotiatedVersion": "2025-11-25",
+      "tools": true,
+      "resources": true,
+      "prompts": true,
+      "statefulSession": false
+    },
+    "diagnostic": "InvalidToolArguments",
+    "dispatched": false
+  }
 }
 ```
 

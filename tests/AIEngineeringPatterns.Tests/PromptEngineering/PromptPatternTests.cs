@@ -73,6 +73,15 @@ public sealed class PromptPatternTests
     }
 
     [Fact]
+    public void TemplateRejectsANullVariableValue()
+    {
+        var template = new PromptTemplate("{{name}}");
+        var variables = new Dictionary<string, string>(StringComparer.Ordinal) { ["name"] = null! };
+
+        Assert.Throws<ArgumentException>(() => template.Render(variables));
+    }
+
+    [Fact]
     public void FewShotAddsExampleTurnsToTheSameZeroShotTask()
     {
         var few = Scenario("few-shot-prompting").Messages;
@@ -116,6 +125,19 @@ public sealed class PromptPatternTests
         Assert.NotEqual(prompt.Fingerprint(), (prompt with { Revision = "v3" }).Fingerprint());
         Assert.NotEqual(prompt.Fingerprint(), (prompt with { Messages = prompt.Messages.Reverse().ToArray() }).Fingerprint());
         Assert.NotEqual(prompt.Fingerprint(), (prompt with { OutputFormat = new ChatOutputFormat.JsonObject() }).Fingerprint());
+    }
+
+    [Fact]
+    public void CombinedToolAndStructuredPromptsFingerprintTheOutputFormat()
+    {
+        var prompt = Scenario("basic-tool-calling").InitialPrompt;
+        using var schema = JsonDocument.Parse("""{"type":"object"}""");
+        var json = prompt with { OutputFormat = new ChatOutputFormat.JsonObject() };
+        var structured = prompt with { OutputFormat = new ChatOutputFormat.JsonSchema("fixture_schema", schema.RootElement) };
+
+        Assert.NotEmpty(prompt.Tools!.Functions);
+        Assert.NotEqual(prompt.Fingerprint(), json.Fingerprint());
+        Assert.NotEqual(json.Fingerprint(), structured.Fingerprint());
     }
 
     private static PatternScenario Scenario(string id) => Assert.Single(PatternDemos.Scenarios, scenario => scenario.PatternId == id);

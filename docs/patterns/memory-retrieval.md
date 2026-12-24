@@ -18,7 +18,7 @@ The offline conversation fixture assembles a scoped active prompt and records co
 
 ```mermaid
 flowchart LR
-    A["MemoryDemos"] --> B["MemoryContextBuilder"] --> C["MemoryRetrieval"] --> D["KeywordSearch"]
+    A["MemoryDemos"] --> X["MemoryDialogue"] --> B["MemoryContextBuilder"] --> C["MemoryRetrieval"] --> D["KeywordSearch"]
 ```
 
 ## Implementation Walkthrough
@@ -28,6 +28,7 @@ Use exact question terms to find an older stock observation. Compare the scored 
 ## Relevant Source Files
 
 - [MemoryDemos.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryDemos.cs)
+- [MemoryDialogue.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryDialogue.cs)
 - [MemoryRetrieval.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryRetrieval.cs)
 - [MemoryChat.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryChat.cs)
 
@@ -49,24 +50,34 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Harbor kit stock is 12 units (turn 3).",
-  "storage": "inMemory",
-  "completedTurns": 7,
-  "retrieval": "keyword",
-  "matches": [
-    {
-      "entry": {
-        "turn": 3,
-        "fact": {
-          "key": {
-            "subject": "harborKit",
-            "field": "stockUnits"
-          },
-          "value": 12
-        }
+  "value": {
+    "storage": "inMemory",
+    "completedTurns": 7,
+    "modelTurns": [
+      {
+        "turnId": "remember-repair"
       },
-      "score": 2.801152469096897
-    }
-  ]
+      {
+        "turnId": "recall-harbor",
+        "retrieval": "keyword",
+        "matches": [
+          {
+            "entry": {
+              "turn": 3,
+              "fact": {
+                "key": {
+                  "subject": "harborKit",
+                  "field": "stockUnits"
+                },
+                "value": 12
+              }
+            },
+            "score": 2.801152469096897
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 
@@ -78,7 +89,7 @@ The memory runtime and store suites check budget, order, retention and scope. Pr
 dotnet test AIEngineeringPatterns.slnx -c Release --no-build --filter "FullyQualifiedName~MemoryRuntimeTests|FullyQualifiedName~MemoryStoreTests"
 ```
 
-[MemoryRuntimeTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryRuntimeTests.cs) · [MemoryStoreTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryStoreTests.cs)
+[MemoryRuntimeTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryRuntimeTests.cs) · [MemoryStoreTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/Storage/MemoryStoreTests.cs)
 
 ## Advantages and Disadvantages
 

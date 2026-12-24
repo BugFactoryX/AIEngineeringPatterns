@@ -50,19 +50,26 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "No reservation was made because the operation was not approved.",
-  "toolCalls": 1,
-  "attemptedExecutions": 0,
-  "events": [
-    {
-      "tool": "simulate_reservation",
-      "arguments": {
-        "sku": "KIT-1042"
-      },
-      "validation": "valid",
-      "status": "rejected",
-      "attempts": 0
-    }
-  ]
+  "tools": {
+    "calls": 1,
+    "attemptedExecutions": 0,
+    "events": [
+      {
+        "callId": "call-reserve",
+        "toolName": "simulate_reservation",
+        "arguments": {
+          "sku": "KIT-1042"
+        },
+        "validation": "valid",
+        "status": "rejected",
+        "approval": "denied",
+        "problem": {
+          "code": "toolApprovalDenied"
+        },
+        "attempts": []
+      }
+    ]
+  }
 }
 ```
 

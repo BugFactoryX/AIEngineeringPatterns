@@ -78,7 +78,7 @@ Resolve queues from application policy. Treat model fields as proposed labels an
 
 ## Performance Considerations
 
-One model extraction dominates local validation and transformation work.
+One model request is followed by local validation and transformation.
 
 ## Common Mistakes
 

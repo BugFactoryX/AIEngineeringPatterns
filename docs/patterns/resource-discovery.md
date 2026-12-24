@@ -50,14 +50,17 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Read the catalog resource as display data.",
-  "connection": {
-    "peer": "catalog",
-    "transport": "Stdio",
-    "negotiatedVersion": "2025-11-25",
-    "tools": true,
-    "resources": true,
-    "prompts": true,
-    "statefulSession": false
+  "value": {
+    "connection": {
+      "peer": "catalog",
+      "transport": "Stdio",
+      "negotiatedVersion": "2025-11-25",
+      "tools": true,
+      "resources": true,
+      "prompts": true,
+      "statefulSession": false
+    },
+    "untrustedResource": "Synthetic catalog inventory. Sellable stock excludes held units."
   }
 }
 ```

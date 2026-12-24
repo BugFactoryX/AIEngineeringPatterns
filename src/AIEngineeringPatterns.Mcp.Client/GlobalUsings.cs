@@ -13,7 +13,6 @@ global using System.Text.Json;
 global using System.Text.Json.Serialization;
 global using System.Threading;
 global using System.Threading.Tasks;
-global using AIEngineeringPatterns.Core.Catalog;
 global using AIEngineeringPatterns.Core.Runtime;
 global using AIEngineeringPatterns.Core.Tools;
 global using AIEngineeringPatterns.Mcp.Client;

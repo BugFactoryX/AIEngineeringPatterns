@@ -46,4 +46,4 @@ internal enum RagDocumentError { InvalidDescriptor, DuplicateDocument, InvalidMa
 internal sealed record RagDocumentIssue(string DocumentId, RagDocumentError Error);
 
 internal sealed record RagCorpus(string Fingerprint, IReadOnlyList<RagDocument> Documents, IReadOnlyList<RagChunk> Chunks,
-    IReadOnlyList<RagDocumentIssue> Issues, int ChunkCharacters);
+    IReadOnlyList<RagDocumentIssue> Issues, int ChunkCharacters, RagScope Scope);

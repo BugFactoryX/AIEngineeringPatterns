@@ -18,7 +18,7 @@ The offline conversation fixture assembles a scoped active prompt and records co
 
 ```mermaid
 flowchart LR
-    A["MemoryDemos"] --> B["ConversationMemory"] --> C["InMemorySessionStore"]
+    A["MemoryDemos"] --> X["MemoryDialogue"] --> B["ConversationMemory"] --> C["InMemorySessionStore"]
 ```
 
 ## Implementation Walkthrough
@@ -28,7 +28,8 @@ Follow the two requests and reopen the same in-process session. The menu exposes
 ## Relevant Source Files
 
 - [MemoryDemos.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryDemos.cs)
-- [InMemorySessionStore.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/InMemorySessionStore.cs)
+- [MemoryDialogue.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryDialogue.cs)
+- [InMemorySessionStore.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/Storage/InMemorySessionStore.cs)
 - [MemoryChat.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryChat.cs)
 
 ## Execution Instructions
@@ -49,8 +50,10 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Harbor kit stock is 12 units (turn 6).",
-  "storage": "inMemory",
-  "completedTurns": 7
+  "value": {
+    "storage": "inMemory",
+    "completedTurns": 7
+  }
 }
 ```
 
@@ -62,7 +65,7 @@ The memory runtime and store suites check budget, order, retention and scope. Pr
 dotnet test AIEngineeringPatterns.slnx -c Release --no-build --filter "FullyQualifiedName~MemoryRuntimeTests|FullyQualifiedName~MemoryStoreTests"
 ```
 
-[MemoryRuntimeTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryRuntimeTests.cs) · [MemoryStoreTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryStoreTests.cs)
+[MemoryRuntimeTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryRuntimeTests.cs) · [MemoryStoreTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/Storage/MemoryStoreTests.cs)
 
 ## Advantages and Disadvantages
 

@@ -22,20 +22,37 @@ public sealed record PatternPrompt(
     public string Fingerprint()
     {
         // Preserve the message representation for the existing text and structured output workflows.
-        var bytes = Tools is not null || Messages.Any(message => message.Role == MessageRole.Tool || message.ToolCalls is not null)
-            ? JsonSerializer.SerializeToUtf8Bytes(new { Revision, Messages, Tools })
-            : JsonSerializer.SerializeToUtf8Bytes(new
+        byte[] bytes;
+        if (Tools is not null || Messages.Any(message => message.Role == MessageRole.Tool || message.ToolCalls is not null))
+        {
+            // Existing tool-only prompts retain their fingerprints. A combined prompt must identify its output format as well.
+            bytes = OutputFormat is null
+                ? JsonSerializer.SerializeToUtf8Bytes(new { Revision, Messages, Tools })
+                : JsonSerializer.SerializeToUtf8Bytes(new
+                {
+                    Revision,
+                    Messages,
+                    Tools,
+                    Format = OutputFormat.GetType().Name,
+                    Schema = OutputFormat as ChatOutputFormat.JsonSchema
+                });
+        }
+        else
+        {
+            bytes = JsonSerializer.SerializeToUtf8Bytes(new
             {
                 Revision,
                 Messages = Messages.Select(message => new { message.Role, message.Text }),
                 Format = OutputFormat?.GetType().Name,
                 Schema = OutputFormat as ChatOutputFormat.JsonSchema
             });
+        }
+
         return Convert.ToHexStringLower(SHA256.HashData(bytes));
     }
 
     internal bool IsValid => !string.IsNullOrWhiteSpace(Stage) && !string.IsNullOrWhiteSpace(Revision) &&
-        Messages.Count > 0 && Messages.All(message => message.IsValid);
+        Messages is { Count: > 0 } && Messages.All(message => message is { IsValid: true });
 }
 
 public sealed record PatternWorkflow(int MaxRequests, Func<IReadOnlyList<string>, PatternDecision> Evaluate);

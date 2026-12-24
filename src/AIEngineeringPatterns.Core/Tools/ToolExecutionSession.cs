@@ -59,7 +59,7 @@ internal sealed class ToolExecutionSession(
                 return Failure(RunProblemCode.BudgetExceeded, "The proposed tool batch exceeded its call or parallelism limit.");
             }
 
-            if (calls.Any(call => !call.HasValidIdentity() || !_callIds.Add(call.Id)))
+            if (calls.Any(call => call is null || !call.HasValidIdentity() || !_callIds.Add(call.Id)))
             {
                 return Failure(RunProblemCode.InvalidToolCall, "The model supplied a malformed or repeated tool call ID.");
             }
@@ -122,7 +122,7 @@ internal sealed class ToolExecutionSession(
             var problem = results.Select(result => result.Event.Problem).FirstOrDefault(issue => issue is not null);
             if (problem is not null)
             {
-                return ContinueOrStop(prompt, problem);
+                return ContinueOrStop(prompt, problem, results.Any(result => result.Event.Attempts.Count > 0));
             }
 
             _relatedTarget = results.Length == 1 ? results[0].RelatedTarget : null;
@@ -169,7 +169,7 @@ internal sealed class ToolExecutionSession(
             using var document = JsonDocument.Parse(call.Arguments, ArgumentOptions);
             binding = document.RootElement.ValueKind == JsonValueKind.Object ? tool.Bind(document.RootElement) : null;
         }
-        catch (JsonException)
+        catch (Exception error) when (error is JsonException or InvalidOperationException or ArgumentException or KeyNotFoundException)
         {
             binding = null;
         }
@@ -240,8 +240,7 @@ internal sealed class ToolExecutionSession(
                 {
                     var response = await call.Binding.ExecuteAsync(new ToolInvocation(runId, call.OperationId, attempt, mcp), token);
                     token.ThrowIfCancellationRequested();
-                    var invalid = response.Outcome == ToolOutcome.Succeeded &&
-                        (response.Output is not { } output || !IsBounded(output) || !call.ValidateOutput(output.Data));
+                    var invalid = response.Outcome == ToolOutcome.Succeeded && !IsValidResult(call, response.Output);
                     var status = response.Outcome == ToolOutcome.Succeeded && !invalid ? ToolCallStatus.Succeeded : ToolCallStatus.Failed;
                     var issue = invalid ? RunProblemCode.InvalidToolResult : response.Problem?.Code ?? RunProblemCode.ToolFailed;
                     attempts.Add(new ToolAttempt(attempt, clock.GetElapsedTime(attemptStarted).TotalMilliseconds, status,
@@ -308,9 +307,9 @@ internal sealed class ToolExecutionSession(
         }
     }
 
-    private PatternDecision ContinueOrStop(PatternPrompt prompt, RunProblem problem)
+    private PatternDecision ContinueOrStop(PatternPrompt prompt, RunProblem problem, bool dispatchAttempted = false)
     {
-        if (problem.Code != workflow.ExpectedRejection)
+        if (dispatchAttempted || problem.Code != workflow.ExpectedRejection)
         {
             return new PatternDecision(problem.Message, problem);
         }
@@ -323,8 +322,31 @@ internal sealed class ToolExecutionSession(
             new PatternPrompt("policy-outcome", prompt.Revision, messages));
     }
 
-    private static bool IsBounded(ToolOutput output) =>
-        output.Data.ValueKind == JsonValueKind.Object && Encoding.UTF8.GetByteCount(output.Data.GetRawText()) <= MaximumResultBytes;
+    private static bool IsValidResult(PreparedCall call, ToolOutput? output)
+    {
+        try
+        {
+            if (output is not { Data.ValueKind: JsonValueKind.Object })
+            {
+                return false;
+            }
+
+            var raw = output.Data.GetRawText();
+            if (Encoding.UTF8.GetByteCount(raw) > MaximumResultBytes)
+            {
+                return false;
+            }
+
+            // JsonElement can defer decoding escaped strings until the result is written to the transcript.
+            var encoded = JsonSerializer.SerializeToUtf8Bytes(output.Data);
+            using var document = JsonDocument.Parse(encoded, new JsonDocumentOptions { AllowDuplicateProperties = false });
+            return call.ValidateOutput(document.RootElement);
+        }
+        catch (Exception error) when (error is JsonException or InvalidOperationException or ArgumentException)
+        {
+            return false;
+        }
+    }
 
     private static (ToolCallStatus Status, RunProblemCode Code, string Message) CancellationOutcome(
         CancellationToken run, CancellationToken timeout) =>

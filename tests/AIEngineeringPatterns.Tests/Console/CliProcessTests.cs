@@ -1,11 +1,12 @@
 namespace AIEngineeringPatterns.Tests.Console;
 
+[Collection(LocalHostCollection.Name)]
 public sealed class CliProcessTests
 {
     [Fact]
     public async Task OfflineBatchUsesTheActualExecutableAndKeepsJsonOnStdout()
     {
-        var (code, output, error) = await RunAsync("run", "--all", "--json");
+        var (code, output, error) = await RunAsync(null, ["run", "--all", "--json"], timeout: LocalHostCollection.OfflineBatchDeadline);
 
         Assert.Equal(0, code);
         Assert.Empty(error);
@@ -214,6 +215,16 @@ public sealed class CliProcessTests
         Assert.Equal(McpTarget.DiscoverVersion, plan.GetProperty("mcp").GetProperty("protocolVersion").GetString());
     }
 
+    [Fact]
+    public async Task McpServerRejectsANumericPeerAliasBeforeStartingATransport()
+    {
+        var (code, output, error) = await RunAsync(null, ["stdio", "0", "browse"], "aipatterns-mcp-server.dll");
+
+        Assert.Equal(2, code);
+        Assert.Empty(output);
+        Assert.Contains("Usage: aipatterns-mcp-server", error, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("catalog/lookup_product:KIT-1042", 1)]
     [InlineData("reference/lookup_product:KIT-1042", 0)]
@@ -290,7 +301,8 @@ public sealed class CliProcessTests
 
     private static Task<(int Code, string Output, string Error)> RunAsync(params string[] args) => RunAsync(null, args);
 
-    private static async Task<(int Code, string Output, string Error)> RunAsync(string? memoryHome, string[] args)
+    private static async Task<(int Code, string Output, string Error)> RunAsync(string? memoryHome, string[] args,
+        string assemblyName = "aipatterns.dll", TimeSpan? timeout = null)
     {
         var directory = Directory.CreateTempSubdirectory("aipatterns-cli-");
         try
@@ -302,19 +314,28 @@ public sealed class CliProcessTests
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             };
+            foreach (var variable in new[]
+            {
+                "OPENAI_API_KEY", "AIPATTERNS_COMPATIBLE_API_KEY", "AIPATTERNS_OLLAMA_API_KEY",
+                "AIPATTERNS_MCP_BROWSE_TOKEN", "AIPATTERNS_MCP_READ_TOKEN", SqliteSessionStore.HomeVariable
+            })
+            {
+                start.Environment.Remove(variable);
+            }
+
             if (memoryHome is not null)
             {
                 start.Environment[SqliteSessionStore.HomeVariable] = memoryHome;
             }
 
-            start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "aipatterns.dll"));
+            start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, assemblyName));
             foreach (var argument in args)
             {
                 start.ArgumentList.Add(argument);
             }
 
             using var process = Process.Start(start) ?? throw new InvalidOperationException("The CLI process could not start.");
-            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(60));
             var output = process.StandardOutput.ReadToEndAsync(deadline.Token);
             var error = process.StandardError.ReadToEndAsync(deadline.Token);
             try
@@ -326,7 +347,7 @@ public sealed class CliProcessTests
             {
                 if (!process.HasExited)
                 {
-                    process.Kill();
+                    process.Kill(entireProcessTree: true);
                     await process.WaitForExitAsync();
                 }
             }

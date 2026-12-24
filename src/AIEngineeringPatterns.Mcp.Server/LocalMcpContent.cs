@@ -93,14 +93,22 @@ internal sealed class LocalMcpContent(McpPeer peer, McpAccess stdioAccess, TimeS
         }
 
         if (request.Params?.Arguments is not { Count: 1 } arguments ||
-            !arguments.TryGetValue("sku", out var sku) || sku.ValueKind != JsonValueKind.String ||
-            sku.GetString() is not { Length: 8 })
+            !arguments.TryGetValue("sku", out var sku) || sku.ValueKind != JsonValueKind.String)
         {
             throw new McpProtocolException("Provide the approved product SKU as a string.", McpErrorCode.InvalidParams);
         }
 
-        var binding = _lookup.Bind(JsonSerializer.SerializeToElement(arguments));
-        if (binding is null)
+        ToolBinding? binding;
+        try
+        {
+            binding = _lookup.Bind(JsonSerializer.SerializeToElement(arguments));
+        }
+        catch (JsonException)
+        {
+            throw new McpProtocolException("The arguments contained invalid JSON text.", McpErrorCode.InvalidParams);
+        }
+
+        if (binding is null || binding.Target.Length != 8)
         {
             throw new McpProtocolException("The arguments did not match the catalog lookup schema.", McpErrorCode.InvalidParams);
         }
@@ -122,7 +130,8 @@ internal sealed class LocalMcpContent(McpPeer peer, McpAccess stdioAccess, TimeS
             var result = await binding.ExecuteAsync(new ToolInvocation(Guid.NewGuid(), "mcp-catalog-read", 1), token);
             token.ThrowIfCancellationRequested();
             if (result.Outcome != ToolOutcome.Succeeded || result.Output is not { } output ||
-                Encoding.UTF8.GetByteCount(output.Data.GetRawText()) > MaxResultBytes || !_lookup.ValidateOutput(output.Data))
+                Encoding.UTF8.GetByteCount(output.Data.GetRawText()) > MaxResultBytes || !_lookup.ValidateOutput(output.Data) ||
+                !string.Equals(output.Data.GetProperty("sku").GetString(), binding.Target, StringComparison.Ordinal))
             {
                 throw new McpProtocolException("The local catalog did not produce a bounded, valid result.", McpErrorCode.InternalError);
             }

@@ -50,12 +50,21 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "{\"category\":\"delivery\",\"priority\":\"standard\",\"reference\":\"ORD-1042\"}",
+  "steps": [
+    {
+      "stage": "initial-output",
+      "problemCode": "outputSchemaFailed"
+    },
+    {
+      "stage": "repair-output",
+      "problemCode": null
+    }
+  ],
   "value": {
     "category": "delivery",
     "priority": "standard",
     "reference": "ORD-1042"
-  },
-  "firstStepProblem": "outputSchemaFailed"
+  }
 }
 ```
 

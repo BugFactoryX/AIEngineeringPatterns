@@ -48,7 +48,24 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Harbor kit dispatch takes 2 days [harbor-dispatch:1].",
-  "citation": "harbor-dispatch:1"
+  "value": {
+    "answer": {
+      "status": "accepted",
+      "citation": {
+        "id": "harbor-dispatch:1",
+        "factLine": 4
+      },
+      "value": 2
+    },
+    "retrieval": {
+      "matches": [
+        {
+          "chunkId": "harbor-dispatch:1",
+          "fusionScore": 0.03278688524590164
+        }
+      ]
+    }
+  }
 }
 ```
 
@@ -72,7 +89,7 @@ Use the same access-filtered corpus for both channels and retain source provenan
 
 ## Performance Considerations
 
-Running both searches costs more than one channel. It gives the reranker a broader candidate pool.
+The fixture computes both channels for every profile to expose comparable scores. Hybrid ranking combines their rank positions before reranking.
 
 ## Common Mistakes
 

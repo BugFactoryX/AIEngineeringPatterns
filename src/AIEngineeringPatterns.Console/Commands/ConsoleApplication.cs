@@ -112,7 +112,17 @@ public sealed class ConsoleApplication(
             return await InvalidAsync("Unknown pattern ID.", cancellationToken);
         }
 
-        var guide = await documentation.ReadAsync(pattern, cancellationToken);
+        PatternGuide guide;
+        try
+        {
+            guide = await documentation.ReadAsync(pattern, cancellationToken);
+        }
+        catch (Exception issue) when (issue is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            await error.WriteLineAsync("error: The packaged pattern guide could not be read.".AsMemory(), cancellationToken);
+            return (int)ExitCode.Failed;
+        }
+
         await output.WriteLineAsync(GuideText.Format(guide, plain: args.Length == 3).AsMemory(), cancellationToken);
         return (int)ExitCode.Success;
     }

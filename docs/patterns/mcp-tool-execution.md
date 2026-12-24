@@ -50,19 +50,30 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "The local MCP peer reports 12 sellable units of KIT-1042.",
-  "toolCalls": 1,
-  "attemptedExecutions": 1,
-  "events": [
-    {
-      "tool": "mcp_lookup_product",
-      "arguments": {
-        "sku": "KIT-1042"
-      },
-      "validation": "valid",
-      "status": "succeeded",
-      "attempts": 1
-    }
-  ]
+  "tools": {
+    "calls": 1,
+    "attemptedExecutions": 1,
+    "events": [
+      {
+        "callId": "mcp-catalog-read",
+        "toolName": "mcp_lookup_product",
+        "arguments": {
+          "sku": "KIT-1042"
+        },
+        "validation": "valid",
+        "status": "succeeded",
+        "result": {
+          "sellable": 12
+        },
+        "attempts": [
+          {
+            "number": 1,
+            "status": "succeeded"
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 

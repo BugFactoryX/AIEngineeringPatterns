@@ -34,6 +34,8 @@ The [retrieval lessons](patterns/retrieval-augmented-generation.md) index a vers
 
 ## AI Agents
 
+The shared [Prompt Chaining](patterns/prompt-chaining.md) lesson demonstrates a fixed workflow with a validated intermediate result.
+
 The planned examples compare a fixed workflow with a bounded agent loop on an educational task. They cover routing, orchestration, handoff, human approval, and cancellation. The application controls the action scope and iteration, time, token, and tool budgets.
 
 ## Context and Memory
@@ -49,6 +51,8 @@ The planned examples introduce fixed datasets and deterministic oracles, then re
 The planned examples show budget reservation, request batching, streaming measurements, bounded retries and caching. Measured, estimated, simulated, and unknown usage are recorded separately. Any live cost estimate specifies the tariff and its date.
 
 ## AI Security and Guardrails
+
+The shared [Output Validation](patterns/output-validation.md) lesson checks JSON syntax, schema compliance and business rules before accepting a ticket route.
 
 The planned examples exercise least-privilege tools, untrusted input and output, redaction, isolation, and approval using synthetic fixtures. A guardrail provides a specific control whose effect is independently verified. An application must also validate the authorization and business effects of operations.
 

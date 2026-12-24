@@ -1,9 +1,6 @@
 namespace AIEngineeringPatterns.Tests.Mcp;
 
-[CollectionDefinition("Local MCP host configuration", DisableParallelization = true)]
-public sealed class LocalHostConfigurationCollection;
-
-[Collection("Local MCP host configuration")]
+[Collection(LocalHostCollection.Name)]
 public sealed class McpPolicyTests
 {
     [Fact]
@@ -41,6 +38,8 @@ public sealed class McpPolicyTests
     [InlineData("""{"sku":"KIT-1042","name":"Starter kit","sellable":"12","relatedSku":null}""")]
     [InlineData("""{"sku":"KIT-2084","name":"Starter kit","sellable":12,"relatedSku":null}""")]
     [InlineData("""{"sku":"KIT-1042","name":"Starter kit","sellable":12}""")]
+    [InlineData("""{"sku":"KIT-2084","sku":"KIT-1042","name":"Starter kit","sellable":12,"relatedSku":null}""")]
+    [InlineData("""{"sku":"KIT-1042","name":"\uD800","sellable":12,"relatedSku":null}""")]
     public void ClientRejectsMalformedOrUnassociatedStructuredLookupResults(string json)
     {
         using var document = JsonDocument.Parse(json);
@@ -50,6 +49,30 @@ public sealed class McpPolicyTests
             LocalMcpSession.ValidateLookupResult(reply, SyntheticInventory.CreateLookup(), "KIT-1042"));
 
         Assert.Equal(RunProblemCode.InvalidToolResult, outcome.Code);
+    }
+
+    [Fact]
+    public void DiscoveryRequiresTheRegisteredLookupAndBothSchemas()
+    {
+        var lookup = SyntheticInventory.CreateLookup();
+        var offer = new Tool
+        {
+            Name = lookup.Definition.Signature.Name,
+            InputSchema = lookup.Definition.Signature.InputSchema,
+            OutputSchema = lookup.Definition.OutputSchema
+        };
+        var wrongSchema = new Tool
+        {
+            Name = offer.Name,
+            InputSchema = offer.InputSchema,
+            OutputSchema = JsonSerializer.SerializeToElement(new { type = "object" })
+        };
+
+        Assert.Same(offer, LocalMcpSession.ValidateLookupOffer([offer], lookup));
+        Assert.Equal(RunProblemCode.McpProtocolError,
+            Assert.Throws<LocalMcpException>(() => LocalMcpSession.ValidateLookupOffer([offer, offer], lookup)).Code);
+        Assert.Equal(RunProblemCode.McpProtocolError,
+            Assert.Throws<LocalMcpException>(() => LocalMcpSession.ValidateLookupOffer([wrongSchema], lookup)).Code);
     }
 
     [Fact]

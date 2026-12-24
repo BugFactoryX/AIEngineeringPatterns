@@ -1,4 +1,4 @@
-namespace AIEngineeringPatterns.Providers.OpenAIAdapter;
+namespace AIEngineeringPatterns.Providers.ChatCompletions;
 
 internal sealed class OpenAiProvider(ChatClient client, string model) : ChatCompletionsProvider(model, official: true)
 {

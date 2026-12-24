@@ -1,1 +1,11 @@
-{"type":"object","properties":{"sku":{"type":"string"},"name":{"type":"string"},"sellable":{"type":"integer","minimum":0},"relatedSku":{"type":["string","null"]}},"required":["sku","name","sellable","relatedSku"],"additionalProperties":false}
+{
+  "type": "object",
+  "properties": {
+    "sku": {"type": "string"},
+    "name": {"type": "string"},
+    "sellable": {"type": "integer", "minimum": 0},
+    "relatedSku": {"type": ["string", "null"]}
+  },
+  "required": ["sku", "name", "sellable", "relatedSku"],
+  "additionalProperties": false
+}

@@ -23,7 +23,7 @@ flowchart LR
 
 ## Implementation Walkthrough
 
-Compare wkshp hrs with its normalized repair opening query before lexical retrieval.
+Inspect the normalized terms wkshp hrs and the rewritten terms repair opening before lexical retrieval.
 
 ## Relevant Source Files
 
@@ -49,18 +49,27 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Repair desk opens at 09:00 [repair-desk:1].",
-  "citation": "repair-desk:1",
-  "query": {
-    "original": "wkshp hrs",
-    "normalized": "wkshp hrs",
-    "rewritten": "repair opening",
-    "addedTerms": [],
-    "searchTerms": [
-      "repair",
-      "opening"
-    ],
-    "subject": "repairDesk",
-    "field": "openingHour"
+  "value": {
+    "answer": {
+      "status": "accepted",
+      "citation": {
+        "id": "repair-desk:1",
+        "factLine": 4
+      },
+      "value": 9
+    },
+    "query": {
+      "original": "wkshp hrs",
+      "normalized": "wkshp hrs",
+      "rewritten": "repair opening",
+      "addedTerms": [],
+      "searchTerms": [
+        "repair",
+        "opening"
+      ],
+      "subject": "repairDesk",
+      "field": "openingHour"
+    }
   }
 }
 ```

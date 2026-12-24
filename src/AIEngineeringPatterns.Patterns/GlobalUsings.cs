@@ -15,6 +15,7 @@ global using AIEngineeringPatterns.Core.Catalog;
 global using AIEngineeringPatterns.Core.Runtime;
 global using AIEngineeringPatterns.Core.Tools;
 global using AIEngineeringPatterns.Patterns.ContextAndMemory;
+global using AIEngineeringPatterns.Patterns.ContextAndMemory.Storage;
 global using AIEngineeringPatterns.Patterns.Retrieval;
 global using AIEngineeringPatterns.Patterns.ToolCalling;
 global using Json.Schema;

@@ -38,7 +38,8 @@ public sealed class DeterministicMockProvider(ModelProfile profile, Func<ChatReq
         }
 
         var termination = Resolve(request, cancellationToken);
-        var text = termination.Reason == ChatStopReason.Truncated ? ReplyParts[0] : string.Concat(ReplyParts);
+        var text = termination.Reason == ChatStopReason.Truncated
+            ? ReplyParts[0][..Math.Min(request.MaxOutputTokens, ReplyParts[0].Length)] : string.Concat(ReplyParts);
         return Task.FromResult(new ChatResponse(text, termination));
     }
 
@@ -50,7 +51,8 @@ public sealed class DeterministicMockProvider(ModelProfile profile, Func<ChatReq
         }
 
         var termination = Resolve(request, cancellationToken);
-        var parts = termination.Reason == ChatStopReason.Truncated ? [ReplyParts[0]] : ReplyParts;
+        var parts = termination.Reason == ChatStopReason.Truncated
+            ? [ReplyParts[0][..Math.Min(request.MaxOutputTokens, ReplyParts[0].Length)]] : ReplyParts;
         return parts.Select(part => (ChatUpdate)new ChatUpdate.Text(part))
             .Append(new ChatUpdate.Completed(termination))
             .ToAsyncEnumerable();

@@ -4,7 +4,7 @@ internal static class RunPlanAdmission
 {
     internal static RunAdmission Prepare(PatternRegistry registry, string id, RunConfiguration configuration)
     {
-        var pattern = registry.Catalog.FindPattern(id);
+        var pattern = string.IsNullOrEmpty(id) ? null : registry.Catalog.FindPattern(id);
         if (pattern is null)
         {
             return Reject(RunProblemCode.PatternNotFound, "Unknown pattern ID.");
@@ -16,8 +16,11 @@ internal static class RunPlanAdmission
             return Reject(RunProblemCode.PatternPlanned, "This pattern is Planned and has no runnable demonstration.");
         }
 
-        var model = configuration.Profile;
-        var limits = configuration.Limits;
+        if (configuration is null || configuration.Profile is not { } model || configuration.Limits is not { } limits)
+        {
+            return Reject(RunProblemCode.InvalidConfiguration, "A run requires a model profile and execution limits.");
+        }
+
         var expectedMode = model.Provider == ProviderKind.Mock ? ExecutionMode.Offline : ExecutionMode.Live;
         if (configuration.Mode != expectedMode || !limits.IsValid)
         {

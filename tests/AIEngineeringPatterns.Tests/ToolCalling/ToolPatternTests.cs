@@ -38,6 +38,24 @@ public sealed class ToolPatternTests
         Assert.All(tools.Events, item => Assert.True(item.ElapsedMilliseconds >= 0));
     }
 
+    [Theory]
+    [InlineData("basic-tool-calling", 17)]
+    [InlineData("parallel-tool-calling", 35)]
+    public async Task AFixtureToolProposalThatExceedsTheOutputLimitIsTruncatedWithoutDispatch(string id, int limit)
+    {
+        var engine = CreateEngine(profile => new DeterministicMockProvider(profile));
+        var configuration = new RunConfiguration(ExecutionMode.Offline, ModelProfile.Offline(), RunLimits.Default with { MaxOutputTokens = limit });
+        var plan = Assert.IsType<RunPlan>(engine.Prepare(id, configuration).Plan);
+
+        var result = await engine.ExecuteAsync(plan, null, CancellationToken.None);
+
+        Assert.Equal(RunStatus.Truncated, result.Status);
+        Assert.Equal(RunProblemCode.Truncated, result.Problem?.Code);
+        Assert.Equal(0, result.Tools?.AttemptedExecutions);
+        Assert.Equal(limit, result.Metrics.Usage.OutputTokens);
+        Assert.Equal(UsageSource.Simulated, result.Metrics.Usage.Source);
+    }
+
     [Fact]
     public async Task SequentialRoundTakesItsAuthorizedTargetFromThePreviousResult()
     {
@@ -108,6 +126,7 @@ public sealed class ToolPatternTests
     [InlineData("""{"sku":27}""", RunProblemCode.InvalidToolArguments)]
     [InlineData("""{"sku":"KIT-1042","unexpected":true}""", RunProblemCode.InvalidToolArguments)]
     [InlineData("""{"sku":"KIT-2084","sku":"KIT-1042"}""", RunProblemCode.InvalidToolArguments)]
+    [InlineData("""{"sku":"\uD800"}""", RunProblemCode.InvalidToolArguments)]
     [InlineData(Related, RunProblemCode.ToolNotAllowed)]
     public async Task InvalidOrUnassociatedArgumentsAreRejectedBeforeDispatch(string arguments, RunProblemCode code)
     {
@@ -122,6 +141,17 @@ public sealed class ToolPatternTests
         Assert.Empty(tool.Attempts);
         Assert.Null(tool.Result);
         Assert.Single(model.Requests);
+    }
+
+    [Theory]
+    [InlineData("""{"sku":"KIT-2084","sku":"KIT-1042"}""")]
+    [InlineData("""{"sku":"\uD800"}""")]
+    public void TheRegisteredInventoryBindingRejectsAmbiguousOrUnreadableJson(string arguments)
+    {
+        using var document = JsonDocument.Parse(arguments);
+        var lookup = SyntheticInventory.CreateLookup();
+
+        Assert.Null(lookup.Bind(document.RootElement));
     }
 
     [Fact]
@@ -199,6 +229,7 @@ public sealed class ToolPatternTests
     [InlineData("changed-target", false)]
     [InlineData("changed-arguments", false)]
     [InlineData("expired", false)]
+    [InlineData("missing", false)]
     public async Task ApprovalMustMatchTheCurrentRunToolAndArguments(string decision, bool executes)
     {
         var clock = new ApprovalClock();
@@ -210,6 +241,11 @@ public sealed class ToolPatternTests
             Assert.Equal("simulate_reservation", ticket.Tool);
             Assert.Equal("KIT-1042", ticket.Target);
             Assert.Equal("KIT-1042", request.Arguments.GetProperty("sku").GetString());
+            if (decision == "missing")
+            {
+                return ValueTask.FromResult<ToolApprovalDecision>(null!);
+            }
+
             if (decision == "expired")
             {
                 clock.Now = ticket.ExpiresAt.AddSeconds(1);

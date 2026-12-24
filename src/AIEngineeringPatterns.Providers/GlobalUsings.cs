@@ -16,7 +16,6 @@ global using AIEngineeringPatterns.Core.Runtime;
 global using AIEngineeringPatterns.Core.Tools;
 global using AIEngineeringPatterns.Providers.ChatCompletions;
 global using AIEngineeringPatterns.Providers.Ollama;
-global using AIEngineeringPatterns.Providers.OpenAIAdapter;
 global using AIEngineeringPatterns.Providers.Transport;
 global using OpenAI;
 global using OpenAI.Chat;

@@ -19,9 +19,17 @@ public sealed class PatternRegistry
 
     public PatternRegistry(PatternCatalog catalog, IReadOnlyList<PatternScenario> scenarios)
     {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(scenarios);
         Catalog = catalog;
         foreach (var scenario in scenarios)
         {
+            if (scenario is null || string.IsNullOrEmpty(scenario.PatternId) || scenario.Messages is null ||
+                scenario.Messages.Any(message => message is null))
+            {
+                throw new ArgumentException("Each runnable scenario requires an ID and a valid message collection.", nameof(scenarios));
+            }
+
             var descriptor = catalog.FindPattern(scenario.PatternId);
             if (descriptor is null || descriptor.Id != scenario.PatternId || descriptor.Status != PatternStatus.Available ||
                 (scenario.Operation != ChatOperation.LocalMcp && !scenario.InitialPrompt.IsValid) ||
@@ -33,10 +41,18 @@ public sealed class PatternRegistry
                 (scenario.ToolWorkflow is not null && (scenario.Workflow is not null || scenario.OutputFormat is not null)) ||
                 (scenario.PrepareInput is not null && (scenario.Operation != ChatOperation.Completion || scenario.Workflow is not null)) ||
                 (scenario.ContextMemory is not null && (scenario.Operation != ChatOperation.Completion || !scenario.OfflineOnly ||
-                    scenario.PrepareInput is not null || scenario.Workflow is not null)) ||
-                !_scenarios.TryAdd(scenario.PatternId, scenario with { Messages = Array.AsReadOnly(scenario.Messages.ToArray()) }))
+                    scenario.PrepareInput is not null || scenario.Workflow is not null)))
             {
                 throw new ArgumentException("Each runnable scenario requires a unique Available catalog entry and valid input.", nameof(scenarios));
+            }
+
+            var messages = scenario.Messages.Select(message => message.ToolCalls is null ? message : message with
+            {
+                ToolCalls = Array.AsReadOnly(message.ToolCalls.ToArray())
+            }).ToArray();
+            if (!_scenarios.TryAdd(scenario.PatternId, scenario with { Messages = Array.AsReadOnly(messages) }))
+            {
+                throw new ArgumentException("Each runnable scenario requires a unique catalog entry.", nameof(scenarios));
             }
         }
 

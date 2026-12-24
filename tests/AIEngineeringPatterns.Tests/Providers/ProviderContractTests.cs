@@ -205,6 +205,47 @@ public sealed class ProviderContractTests
         Assert.Equal(TokenUsage.Unknown, completion.Termination.Usage);
     }
 
+    [Theory]
+    [InlineData(ProviderKind.OpenAI, true)]
+    [InlineData(ProviderKind.OpenAI, false)]
+    [InlineData(ProviderKind.OpenAICompatible, true)]
+    [InlineData(ProviderKind.OpenAICompatible, false)]
+    [InlineData(ProviderKind.Ollama, true)]
+    [InlineData(ProviderKind.Ollama, false)]
+    public async Task BufferedAdaptersRejectAmbiguousOrForeignRoleResponses(ProviderKind kind, bool duplicate)
+    {
+        var message = duplicate ? """{"content":"first","content":"second"}""" : """{"role":"system","content":"fixture"}""";
+        var payload = kind == ProviderKind.Ollama
+            ? "{\"message\":" + message + ",\"done\":true}"
+            : "{\"choices\":[{\"message\":" + message + ",\"finish_reason\":\"stop\"}]}";
+        using var transport = new ScriptedTransport(_ => Task.FromResult(Reply(payload, "application/json")));
+        using var http = new HttpClient(transport, disposeHandler: false);
+        using var adapters = new LiveProviderFactory(ResolveSecret, http);
+        var provider = adapters.Create(Profile(kind));
+
+        var error = await Assert.ThrowsAsync<ChatProviderException>(() => provider.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.Equal(RunProblemCode.InvalidResponse, error.Code);
+        Assert.Equal(1, transport.Calls);
+    }
+
+    [Theory]
+    [InlineData(ProviderKind.OpenAI)]
+    [InlineData(ProviderKind.OpenAICompatible)]
+    public async Task StreamingRejectsEvenAMalformedDeprecatedFunctionProposal(ProviderKind kind)
+    {
+        const string payload = "data: {\"choices\":[{\"delta\":{\"function_call\":\"fixture\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n";
+        using var transport = new ScriptedTransport(_ => Task.FromResult(Reply(payload, "text/event-stream")));
+        using var http = new HttpClient(transport, disposeHandler: false);
+        using var adapters = new LiveProviderFactory(ResolveSecret, http);
+        var provider = adapters.Create(Profile(kind));
+
+        var error = await Assert.ThrowsAsync<ChatProviderException>(async () =>
+            await provider.StreamAsync(Request, CancellationToken.None).ToArrayAsync());
+
+        Assert.Equal(RunProblemCode.UnexpectedToolCall, error.Code);
+    }
+
     [Fact]
     public async Task UnrequestedToolProposalFailsWithATypedError()
     {

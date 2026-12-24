@@ -50,17 +50,19 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "The peer authenticated discovery and denied execution to the browse identity.",
-  "connection": {
-    "peer": "catalog",
-    "transport": "StreamableHttp",
-    "negotiatedVersion": "2026-07-28",
-    "tools": true,
-    "resources": true,
-    "prompts": true,
-    "statefulSession": false
-  },
-  "statusWithoutCredential": 401,
-  "serverDeniedExecution": true
+  "value": {
+    "connection": {
+      "peer": "catalog",
+      "transport": "StreamableHttp",
+      "negotiatedVersion": "2026-07-28",
+      "tools": true,
+      "resources": true,
+      "prompts": true,
+      "statefulSession": false
+    },
+    "status": 401,
+    "serverDeniedExecution": true
+  }
 }
 ```
 

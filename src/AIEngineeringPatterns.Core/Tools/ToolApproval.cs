@@ -13,6 +13,6 @@ public static class ToolApproval
 
         var decision = await approver(request, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        return decision.Approved && decision.Ticket == request.Ticket && clock.GetUtcNow() < request.Ticket.ExpiresAt;
+        return decision is { Approved: true } && decision.Ticket == request.Ticket && clock.GetUtcNow() < request.Ticket.ExpiresAt;
     }
 }

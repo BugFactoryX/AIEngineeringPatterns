@@ -49,7 +49,16 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Trail kit warranty lasts 18 months [trail-stock:2].",
-  "citation": "trail-stock:2"
+  "value": {
+    "answer": {
+      "status": "accepted",
+      "citation": {
+        "id": "trail-stock:2",
+        "factLine": 8
+      },
+      "value": 18
+    }
+  }
 }
 ```
 

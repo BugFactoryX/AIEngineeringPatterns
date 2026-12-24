@@ -49,23 +49,32 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Trail kit dispatch takes 4 days [trail-dispatch:1].",
-  "citation": "trail-dispatch:1",
-  "query": {
-    "original": "Ridge shipping",
-    "normalized": "ridge shipping",
-    "rewritten": "ridge shipping",
-    "addedTerms": [
-      "trail",
-      "dispatch"
-    ],
-    "searchTerms": [
-      "ridge",
-      "shipping",
-      "trail",
-      "dispatch"
-    ],
-    "subject": "trailKit",
-    "field": "dispatchDays"
+  "value": {
+    "answer": {
+      "status": "accepted",
+      "citation": {
+        "id": "trail-dispatch:1",
+        "factLine": 4
+      },
+      "value": 4
+    },
+    "query": {
+      "original": "Ridge shipping",
+      "normalized": "ridge shipping",
+      "rewritten": "ridge shipping",
+      "addedTerms": [
+        "trail",
+        "dispatch"
+      ],
+      "searchTerms": [
+        "ridge",
+        "shipping",
+        "trail",
+        "dispatch"
+      ],
+      "subject": "trailKit",
+      "field": "dispatchDays"
+    }
   }
 }
 ```

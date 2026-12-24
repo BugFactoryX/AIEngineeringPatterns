@@ -49,18 +49,27 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Harbor kit storage is 18 °C [harbor-stock:3].",
-  "citation": "harbor-stock:3",
-  "embeddingRevision": "synthetic-concepts-v1",
-  "queryEmbedding": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    1,
-    0,
-    0
-  ]
+  "value": {
+    "answer": {
+      "status": "accepted",
+      "citation": {
+        "id": "harbor-stock:3",
+        "factLine": 10
+      },
+      "value": 18
+    },
+    "embeddingRevision": "synthetic-concepts-v1",
+    "queryEmbedding": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ]
+  }
 }
 ```
 

@@ -12,7 +12,7 @@ internal sealed record RetrievalMetrics(int IndexedChunks, int CandidateChunks, 
 
 internal sealed record RagSearchResult(RagQuery Query, RagSearchOptions Options, IReadOnlyList<double> QueryEmbedding,
     VectorEntry? ExampleEmbedding, IReadOnlyList<string> IndexedDocuments, IReadOnlyList<RagHit> BeforeRerank,
-    IReadOnlyList<RagHit> Ranked, RetrievalMetrics Metrics)
+    IReadOnlyList<RagHit> Ranked, RetrievalMetrics Metrics, string CorpusFingerprint, RagScope Scope)
 {
     internal IEnumerable<RagHit> TopHits => Ranked.Take(Options.TopK);
 }
@@ -74,7 +74,7 @@ internal sealed class RagPipeline(IEmbeddingProvider embeddings)
         var indexedDocuments = candidates.Select(chunk => chunk.DocumentId).Distinct(StringComparer.Ordinal).ToArray();
         return new RagSearchResult(query, options, queryEmbedding, example, indexedDocuments, before, ranked,
             new RetrievalMetrics(candidates.Length, before.Count, indexTime.TotalMilliseconds, embeddingTime, keywordTime,
-                vectorTime, rankingTime, rerankTime));
+                vectorTime, rankingTime, rerankTime), corpus.Fingerprint, corpus.Scope);
     }
 
     private static IReadOnlyList<RagHit> Fuse(IReadOnlyList<RagChunk> candidates, IReadOnlyList<KeywordMatch> lexical,

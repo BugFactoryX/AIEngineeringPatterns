@@ -18,7 +18,7 @@ Search the authorized synthetic corpus and inspect the resulting evidence. The d
 
 ```mermaid
 flowchart LR
-    A["RagDemos"] --> B["RagPipeline"] --> C["RagCorpus scoped documents"]
+    A["RagDemos"] --> B["DocumentIngestion"] --> C["RagCorpus scoped documents"] --> D["RagPipeline"]
 ```
 
 ## Implementation Walkthrough
@@ -49,7 +49,25 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Harbor kit stock is 12 units [harbor-stock:1].",
-  "citation": "harbor-stock:1"
+  "value": {
+    "answer": {
+      "status": "accepted",
+      "citation": {
+        "id": "harbor-stock:1",
+        "factLine": 4
+      },
+      "value": 12
+    },
+    "retrieval": {
+      "indexedDocuments": [
+        "harbor-card",
+        "harbor-dispatch",
+        "harbor-stock",
+        "trail-dispatch",
+        "trail-stock"
+      ]
+    }
+  }
 }
 ```
 

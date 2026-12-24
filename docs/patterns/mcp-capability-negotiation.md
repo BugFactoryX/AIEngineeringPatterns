@@ -50,17 +50,22 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Both SDK clients discovered tools on the same loopback server.",
-  "connection": {
-    "peer": "catalog",
-    "transport": "streamableHttp",
-    "revision": "discover",
-    "protocolVersion": "2026-07-28",
-    "peerId": "catalog"
-  },
-  "toolsPerClient": [
-    1,
-    1
-  ]
+  "value": {
+    "initialize": {
+      "negotiatedVersion": "2025-11-25",
+      "statefulSession": true,
+      "tools": true
+    },
+    "discover": {
+      "negotiatedVersion": "2026-07-28",
+      "statefulSession": false,
+      "tools": true
+    },
+    "toolsPerClient": [
+      1,
+      1
+    ]
+  }
 }
 ```
 

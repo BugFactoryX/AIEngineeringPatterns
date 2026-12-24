@@ -49,27 +49,40 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Harbor kit stock is 12 units [harbor-stock:1].",
-  "citation": "harbor-stock:1",
-  "evaluation": [
-    {
-      "mode": "keyword",
-      "precisionAtK": 0.23809523809523808,
-      "recallAtK": 0.7,
-      "meanReciprocalRank": 0.5666666666666667
+  "value": {
+    "answer": {
+      "status": "accepted",
+      "citation": {
+        "id": "harbor-stock:1",
+        "factLine": 4
+      },
+      "value": 12
     },
-    {
-      "mode": "vector",
-      "precisionAtK": 0.2857142857142857,
-      "recallAtK": 0.9,
-      "meanReciprocalRank": 0.9
-    },
-    {
-      "mode": "hybrid",
-      "precisionAtK": 0.2857142857142857,
-      "recallAtK": 0.9,
-      "meanReciprocalRank": 0.9
+    "evaluation": {
+      "k": 3,
+      "retrieval": [
+        {
+          "mode": "keyword",
+          "precisionAtK": 0.23809523809523808,
+          "recallAtK": 0.7,
+          "meanReciprocalRank": 0.5666666666666667
+        },
+        {
+          "mode": "vector",
+          "precisionAtK": 0.2857142857142857,
+          "recallAtK": 0.9,
+          "meanReciprocalRank": 0.9
+        },
+        {
+          "mode": "hybrid",
+          "precisionAtK": 0.2857142857142857,
+          "recallAtK": 0.9,
+          "meanReciprocalRank": 0.9
+        }
+      ],
+      "citationCorrectness": 1
     }
-  ]
+  }
 }
 ```
 

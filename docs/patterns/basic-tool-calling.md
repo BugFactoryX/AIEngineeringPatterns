@@ -50,19 +50,27 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "The starter kit KIT-1042 has 12 sellable units.",
-  "toolCalls": 1,
-  "attemptedExecutions": 1,
-  "events": [
-    {
-      "tool": "lookup_product",
-      "arguments": {
-        "sku": "KIT-1042"
-      },
-      "validation": "valid",
-      "status": "succeeded",
-      "attempts": 1
-    }
-  ]
+  "tools": {
+    "calls": 1,
+    "attemptedExecutions": 1,
+    "events": [
+      {
+        "callId": "call-primary",
+        "toolName": "lookup_product",
+        "arguments": {
+          "sku": "KIT-1042"
+        },
+        "validation": "valid",
+        "status": "succeeded",
+        "attempts": [
+          {
+            "number": 1,
+            "status": "succeeded"
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 

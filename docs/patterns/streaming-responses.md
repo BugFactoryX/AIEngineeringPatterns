@@ -50,8 +50,12 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Least privilege limits what a component can access, reducing the impact of mistakes and misuse.",
-  "responseChunks": 3,
-  "usageSource": "simulated"
+  "metrics": {
+    "responseChunks": 3,
+    "usage": {
+      "source": "simulated"
+    }
+  }
 }
 ```
 

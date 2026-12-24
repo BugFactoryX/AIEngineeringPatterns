@@ -49,18 +49,27 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Harbor kit stock is 12 units [harbor-stock:1].",
-  "citation": "harbor-stock:1",
-  "embeddingRevision": "synthetic-concepts-v1",
-  "queryEmbedding": [
-    1,
-    0,
-    0,
-    1,
-    0,
-    0,
-    0,
-    0
-  ]
+  "value": {
+    "answer": {
+      "status": "accepted",
+      "citation": {
+        "id": "harbor-stock:1",
+        "factLine": 4
+      },
+      "value": 12
+    },
+    "embeddingRevision": "synthetic-concepts-v1",
+    "queryEmbedding": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
 }
 ```
 

@@ -1,4 +1,4 @@
-namespace AIEngineeringPatterns.Patterns.ContextAndMemory;
+namespace AIEngineeringPatterns.Patterns.ContextAndMemory.Storage;
 
 internal sealed class InMemorySessionStore : IMemoryStore
 {

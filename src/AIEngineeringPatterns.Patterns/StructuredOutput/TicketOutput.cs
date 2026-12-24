@@ -22,6 +22,8 @@ internal static class TicketOutput
 {
     private const string FenceOpen = "```json";
     private const string FenceClose = "```";
+    private const int UrgentReviewMinutes = 30;
+    private const int StandardReviewMinutes = 240;
     private static readonly string SchemaText = PatternAssets.Read("StructuredOutput.Schemas.ticket-route.json");
     private static readonly JsonSchema Schema = JsonSchema.FromText(SchemaText);
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -52,11 +54,16 @@ internal static class TicketOutput
                 return Fail(RunProblemCode.OutputParseFailed, "The model output must contain a JSON object.");
             }
 
+            if (!HasReadableStrings(value))
+            {
+                return Fail(RunProblemCode.OutputParseFailed, "The model output contains invalid JSON text.");
+            }
+
             return target == OutputTarget.Object
                 ? new PatternDecision("Parsed one JSON object.", Value: value.Clone())
                 : Validate(value, target, ticket);
         }
-        catch (JsonException)
+        catch (Exception error) when (error is JsonException or InvalidOperationException)
         {
             return Fail(RunProblemCode.OutputParseFailed, "The model output is malformed JSON or has an invalid envelope.");
         }
@@ -99,7 +106,8 @@ internal static class TicketOutput
                 TicketCategory.Billing => "billing-review",
                 _ => "technical-review"
             };
-            var dispatch = new TicketDispatch(queue, route.Reference, route.Priority == Priority.Urgent ? 30 : 240);
+            var dispatch = new TicketDispatch(queue, route.Reference,
+                route.Priority == Priority.Urgent ? UrgentReviewMinutes : StandardReviewMinutes);
             return new PatternDecision("Extracted, validated, and transformed the route into a dispatch record.",
                 Value: JsonSerializer.SerializeToElement(dispatch, JsonOptions));
         }
@@ -107,6 +115,14 @@ internal static class TicketOutput
         return new PatternDecision("The route passed schema and deterministic business checks.",
             Value: JsonSerializer.SerializeToElement(route, JsonOptions));
     }
+
+    private static bool HasReadableStrings(JsonElement value) => value.ValueKind switch
+    {
+        JsonValueKind.Object => value.EnumerateObject().All(property => HasReadableStrings(property.Value)),
+        JsonValueKind.Array => value.EnumerateArray().All(HasReadableStrings),
+        JsonValueKind.String => value.GetString() is not null,
+        _ => true
+    };
 
     private static string Unwrap(string response)
     {

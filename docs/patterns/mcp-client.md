@@ -50,16 +50,18 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "The SDK client connected, read the offer, and closed the session.",
-  "connection": {
-    "peer": "catalog",
-    "transport": "Stdio",
-    "negotiatedVersion": "2025-11-25",
-    "tools": true,
-    "resources": true,
-    "prompts": true,
-    "statefulSession": false
-  },
-  "closed": true
+  "value": {
+    "connection": {
+      "peer": "catalog",
+      "transport": "Stdio",
+      "negotiatedVersion": "2025-11-25",
+      "tools": true,
+      "resources": true,
+      "prompts": true,
+      "statefulSession": false
+    },
+    "closed": true
+  }
 }
 ```
 

@@ -83,7 +83,7 @@ Bound and sanitize provider errors at the adapter. Keep credential and endpoint 
 
 ## Performance Considerations
 
-Mapping adds a small local cost. Network and server response time dominate in deployed integrations.
+Measure local mapping, network time and server response time separately in deployed integrations.
 
 ## Common Mistakes
 

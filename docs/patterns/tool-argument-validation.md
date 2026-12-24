@@ -30,6 +30,7 @@ Observe a numeric SKU from the fixture, a failed validation event and zero attem
 - [ToolDemos.cs](../../src/AIEngineeringPatterns.Patterns/ToolCalling/ToolDemos.cs)
 - [ToolWorkflow.cs](../../src/AIEngineeringPatterns.Core/Tools/ToolWorkflow.cs)
 - [ToolExecutionSession.cs](../../src/AIEngineeringPatterns.Core/Tools/ToolExecutionSession.cs)
+- [product-request.json](../../src/AIEngineeringPatterns.Patterns/ToolCalling/Schemas/product-request.json)
 - [SyntheticInventory.cs](../../src/AIEngineeringPatterns.Patterns/ToolCalling/SyntheticInventory.cs)
 
 ## Execution Instructions
@@ -50,17 +51,24 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "The tool did not run because its arguments failed validation.",
-  "toolCalls": 1,
-  "attemptedExecutions": 0,
-  "events": [
-    {
-      "tool": "lookup_product",
-      "arguments": null,
-      "validation": "rejected",
-      "status": "rejected",
-      "attempts": 0
-    }
-  ]
+  "tools": {
+    "calls": 1,
+    "attemptedExecutions": 0,
+    "events": [
+      {
+        "callId": "call-invalid-arguments",
+        "toolName": "lookup_product",
+        "arguments": null,
+        "validation": "rejected",
+        "status": "rejected",
+        "approval": "notRequested",
+        "problem": {
+          "code": "invalidToolArguments"
+        },
+        "attempts": []
+      }
+    ]
+  }
 }
 ```
 

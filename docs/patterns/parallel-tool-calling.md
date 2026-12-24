@@ -50,28 +50,42 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "KIT-1042 has 12 sellable units and KIT-2084 has 7.",
-  "toolCalls": 2,
-  "attemptedExecutions": 2,
-  "events": [
-    {
-      "tool": "lookup_product",
-      "arguments": {
-        "sku": "KIT-1042"
+  "tools": {
+    "calls": 2,
+    "attemptedExecutions": 2,
+    "events": [
+      {
+        "callId": "call-primary",
+        "toolName": "lookup_product",
+        "arguments": {
+          "sku": "KIT-1042"
+        },
+        "validation": "valid",
+        "status": "succeeded",
+        "attempts": [
+          {
+            "number": 1,
+            "status": "succeeded"
+          }
+        ]
       },
-      "validation": "valid",
-      "status": "succeeded",
-      "attempts": 1
-    },
-    {
-      "tool": "lookup_product",
-      "arguments": {
-        "sku": "KIT-2084"
-      },
-      "validation": "valid",
-      "status": "succeeded",
-      "attempts": 1
-    }
-  ]
+      {
+        "callId": "call-companion",
+        "toolName": "lookup_product",
+        "arguments": {
+          "sku": "KIT-2084"
+        },
+        "validation": "valid",
+        "status": "succeeded",
+        "attempts": [
+          {
+            "number": 1,
+            "status": "succeeded"
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 

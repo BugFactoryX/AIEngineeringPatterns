@@ -1,5 +1,6 @@
 namespace AIEngineeringPatterns.Tests.Mcp;
 
+[Collection(LocalHostCollection.Name)]
 public sealed class McpIntegrationTests
 {
     private static readonly McpTarget Legacy = new(McpPeer.Catalog, McpTransport.StreamableHttp, McpRevision.Initialize);
@@ -44,10 +45,8 @@ public sealed class McpIntegrationTests
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(25));
         var reference = Modern with { Peer = McpPeer.Reference };
-        var connections = await Task.WhenAll(LocalMcpSession.OpenAsync(Modern, McpAccess.ReadTool, deadline.Token),
-            LocalMcpSession.OpenAsync(reference, McpAccess.ReadTool, deadline.Token));
-        await using var first = connections[0];
-        await using var second = connections[1];
+        await using var first = await LocalMcpSession.OpenAsync(Modern, McpAccess.ReadTool, deadline.Token);
+        await using var second = await LocalMcpSession.OpenAsync(reference, McpAccess.ReadTool, deadline.Token);
 
         Assert.True(first.Connection.Prompts);
         Assert.False(second.Connection.Prompts);

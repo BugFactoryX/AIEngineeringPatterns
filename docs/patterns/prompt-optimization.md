@@ -27,6 +27,8 @@ Run the baseline and candidate prompts against the same ticket. Read both match 
 
 ## Relevant Source Files
 
+- [route-ticket-v1.md](../../src/AIEngineeringPatterns.Patterns/PromptEngineering/Prompts/route-ticket-v1.md)
+- [route-ticket-v2.md](../../src/AIEngineeringPatterns.Patterns/PromptEngineering/Prompts/route-ticket-v2.md)
 - [PromptDemos.cs](../../src/AIEngineeringPatterns.Patterns/PromptEngineering/PromptDemos.cs)
 - [PatternWorkflow.cs](../../src/AIEngineeringPatterns.Core/Runtime/PatternWorkflow.cs)
 - [DeterministicMockProvider.cs](../../src/AIEngineeringPatterns.Patterns/LlmIntegration/DeterministicMockProvider.cs)

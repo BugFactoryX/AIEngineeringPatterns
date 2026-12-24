@@ -99,7 +99,7 @@ internal sealed class OllamaProvider(HttpClient client, Uri endpoint, string mod
             throw new ChatProviderException(RunProblemCode.ProviderRejected, "The Ollama endpoint returned an error frame.");
         }
 
-        if (frame.Done is null)
+        if (frame.Done is null || frame.Message?.Role is not (null or "assistant"))
         {
             throw WireText.InvalidResponse();
         }

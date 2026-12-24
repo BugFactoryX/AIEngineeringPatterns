@@ -50,16 +50,29 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Both local peers were discovered with independent session ownership.",
-  "connection": {
-    "peer": "catalog",
-    "transport": "stdio",
-    "revision": "initialize",
-    "protocolVersion": "2025-11-25",
-    "peerId": "catalog"
-  },
-  "peers": [
-    "catalog",
-    "reference"
+  "value": [
+    {
+      "connection": {
+        "peer": "catalog",
+        "server": "aipatterns-catalog"
+      },
+      "tools": [
+        {
+          "qualifiedId": "catalog/lookup_product"
+        }
+      ]
+    },
+    {
+      "connection": {
+        "peer": "reference",
+        "server": "aipatterns-reference"
+      },
+      "tools": [
+        {
+          "qualifiedId": "reference/lookup_product"
+        }
+      ]
+    }
   ]
 }
 ```

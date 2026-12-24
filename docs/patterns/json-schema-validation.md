@@ -74,7 +74,7 @@ The schema makes structural requirements executable. Relationships backed by dom
 
 ## Security Considerations
 
-Load the schema from the repository-owned package. Bound output bytes before processing external text.
+Load the schema from the repository-owned package. Enforce the response character limit before local parsing and schema evaluation.
 
 ## Performance Considerations
 

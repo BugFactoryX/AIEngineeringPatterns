@@ -28,7 +28,7 @@ Search for Trail stock. Compare candidate vectors and their cosine scores for el
 ## Relevant Source Files
 
 - [RagDemos.cs](../../src/AIEngineeringPatterns.Patterns/Retrieval/RagDemos.cs)
-- [Embeddings.cs](../../src/AIEngineeringPatterns.Patterns/Retrieval/Embeddings.cs)
+- [InMemoryVectorStore.cs](../../src/AIEngineeringPatterns.Patterns/Retrieval/InMemoryVectorStore.cs)
 - [RagPipeline.cs](../../src/AIEngineeringPatterns.Patterns/Retrieval/RagPipeline.cs)
 
 ## Execution Instructions
@@ -49,7 +49,24 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Trail kit stock is 5 units [trail-stock:1].",
-  "citation": "trail-stock:1"
+  "value": {
+    "answer": {
+      "status": "accepted",
+      "citation": {
+        "id": "trail-stock:1",
+        "factLine": 4
+      },
+      "value": 5
+    },
+    "retrieval": {
+      "matches": [
+        {
+          "chunkId": "trail-stock:1",
+          "similarity": 0.9999999999999998
+        }
+      ]
+    }
+  }
 }
 ```
 

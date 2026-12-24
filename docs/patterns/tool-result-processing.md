@@ -30,6 +30,7 @@ Project the inventory record to sellable stock. Send only the validated result t
 - [ToolDemos.cs](../../src/AIEngineeringPatterns.Patterns/ToolCalling/ToolDemos.cs)
 - [ToolWorkflow.cs](../../src/AIEngineeringPatterns.Core/Tools/ToolWorkflow.cs)
 - [ToolExecutionSession.cs](../../src/AIEngineeringPatterns.Core/Tools/ToolExecutionSession.cs)
+- [product-summary.json](../../src/AIEngineeringPatterns.Patterns/ToolCalling/Schemas/product-summary.json)
 - [SyntheticInventory.cs](../../src/AIEngineeringPatterns.Patterns/ToolCalling/SyntheticInventory.cs)
 
 ## Execution Instructions
@@ -50,19 +51,30 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "There are 12 sellable units.",
-  "toolCalls": 1,
-  "attemptedExecutions": 1,
-  "events": [
-    {
-      "tool": "lookup_product",
-      "arguments": {
-        "sku": "KIT-1042"
-      },
-      "validation": "valid",
-      "status": "succeeded",
-      "attempts": 1
-    }
-  ]
+  "tools": {
+    "calls": 1,
+    "attemptedExecutions": 1,
+    "events": [
+      {
+        "callId": "call-primary",
+        "toolName": "lookup_product",
+        "arguments": {
+          "sku": "KIT-1042"
+        },
+        "validation": "valid",
+        "status": "succeeded",
+        "result": {
+          "sellable": 12
+        },
+        "attempts": [
+          {
+            "number": 1,
+            "status": "succeeded"
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 

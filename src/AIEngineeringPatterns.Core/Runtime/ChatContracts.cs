@@ -39,7 +39,8 @@ public sealed record ChatMessage(MessageRole Role, string Text,
         MessageRole.Tool => ToolCalls is null && (ToolCallId is null || ToolCall.IsIdentifier(ToolCallId, 128)) &&
             ToolCall.IsIdentifier(ToolName, 64) &&
             !string.IsNullOrWhiteSpace(Text),
-        MessageRole.Assistant when ToolCalls is { Count: > 0 } => ToolCallId is null && ToolName is null && ToolCalls.All(call => call.HasValidIdentity()),
+        MessageRole.Assistant when ToolCalls is { Count: > 0 } => Text is not null && ToolCallId is null && ToolName is null &&
+            ToolCalls.All(call => call is not null && call.HasValidIdentity() && call.Arguments is not null),
         MessageRole.System or MessageRole.User or MessageRole.Assistant => ToolCalls is null && ToolCallId is null && ToolName is null &&
             !string.IsNullOrWhiteSpace(Text),
         _ => false

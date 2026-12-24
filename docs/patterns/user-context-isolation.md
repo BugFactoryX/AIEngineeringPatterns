@@ -18,7 +18,7 @@ The offline conversation fixture assembles a scoped active prompt and records co
 
 ```mermaid
 flowchart LR
-    A["MemoryDemos"] --> B["ConversationMemory"] --> C["ISessionStore"]
+    A["MemoryDemos"] --> X["MemoryDialogue"] --> B["ConversationMemory"] --> C["IMemoryStore"]
 ```
 
 ## Implementation Walkthrough
@@ -28,6 +28,7 @@ Start a foreign owner with the same ID and a fresh session for the active owner.
 ## Relevant Source Files
 
 - [MemoryDemos.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryDemos.cs)
+- [MemoryDialogue.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryDialogue.cs)
 - [ConversationMemory.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/ConversationMemory.cs)
 - [MemoryChat.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryChat.cs)
 
@@ -49,12 +50,14 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Harbor kit stock is 12 units (turn 6).",
-  "storage": "inMemory",
-  "completedTurns": 7,
-  "isolation": {
-    "newSessionEmpty": true,
-    "otherOwnerStartedEmpty": true,
-    "ownHistorySurvivedOtherOwnerWrite": true
+  "value": {
+    "storage": "inMemory",
+    "completedTurns": 7,
+    "isolation": {
+      "newSessionEmpty": true,
+      "otherOwnerStartedEmpty": true,
+      "ownHistorySurvivedOtherOwnerWrite": true
+    }
   }
 }
 ```
@@ -67,7 +70,7 @@ The memory runtime and store suites check budget, order, retention and scope. Pr
 dotnet test AIEngineeringPatterns.slnx -c Release --no-build --filter "FullyQualifiedName~MemoryRuntimeTests|FullyQualifiedName~MemoryStoreTests"
 ```
 
-[MemoryRuntimeTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryRuntimeTests.cs) · [MemoryStoreTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryStoreTests.cs)
+[MemoryRuntimeTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryRuntimeTests.cs) · [MemoryStoreTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/Storage/MemoryStoreTests.cs)
 
 ## Advantages and Disadvantages
 

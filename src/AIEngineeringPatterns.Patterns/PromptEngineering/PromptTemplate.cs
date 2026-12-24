@@ -7,6 +7,7 @@ public sealed class PromptTemplate(string source)
 
     public string Render(IReadOnlyDictionary<string, string> variables)
     {
+        ArgumentNullException.ThrowIfNull(variables);
         var used = new HashSet<string>(StringComparer.Ordinal);
         var text = Placeholder.Replace(source, slot =>
         {
@@ -16,9 +17,9 @@ public sealed class PromptTemplate(string source)
                 throw new FormatException("Use double braces around a lowercase prompt variable name.");
             }
 
-            if (!variables.TryGetValue(name, out var value))
+            if (!variables.TryGetValue(name, out var value) || value is null)
             {
-                throw new ArgumentException($"Missing prompt variable '{name}'.", nameof(variables));
+                throw new ArgumentException($"Missing or null prompt variable '{name}'.", nameof(variables));
             }
 
             used.Add(name);

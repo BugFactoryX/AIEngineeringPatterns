@@ -1,5 +1,6 @@
 using var cancellation = new CancellationTokenSource();
 SystemConsole.CancelKeyPress += OnCancel;
+var startupComplete = false;
 try
 {
     var catalog = PlannedCatalog.Load();
@@ -13,6 +14,7 @@ try
         : null;
     var application = new ConsoleApplication(catalog, documentation, execution, SystemConsole.Out, SystemConsole.Error, interactive);
 
+    startupComplete = true;
     return await application.RunAsync(args, cancellation.Token);
 }
 catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
@@ -22,7 +24,9 @@ catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
 }
 catch (Exception error) when (error is JsonException or InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException)
 {
-    SystemConsole.Error.WriteLine("error: The packaged catalog or its documentation could not be read.");
+    SystemConsole.Error.WriteLine(startupComplete
+        ? "error: The requested application command could not complete."
+        : "error: The packaged catalog or pattern registration could not be initialized.");
     return (int)ExitCode.Failed;
 }
 finally

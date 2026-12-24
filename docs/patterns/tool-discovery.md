@@ -50,14 +50,21 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Discovered named tools in the selected peer.",
-  "connection": {
-    "peer": "catalog",
-    "transport": "Stdio",
-    "negotiatedVersion": "2025-11-25",
-    "tools": true,
-    "resources": true,
-    "prompts": true,
-    "statefulSession": false
+  "value": {
+    "connection": {
+      "peer": "catalog",
+      "transport": "Stdio",
+      "negotiatedVersion": "2025-11-25",
+      "tools": true,
+      "resources": true,
+      "prompts": true,
+      "statefulSession": false
+    },
+    "tools": [
+      {
+        "qualifiedId": "catalog/lookup_product"
+      }
+    ]
   }
 }
 ```

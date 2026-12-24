@@ -7,7 +7,7 @@ Choose the smallest change that preserves the teaching and application contracts
 Run the following commands from the repository root. Restore uses the configured NuGet sources. The xUnit unit and integration tests use local packages and synthetic inputs.
 
 ```sh
-dotnet restore AIEngineeringPatterns.slnx --locked-mode --configfile NuGet.Config -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low -p:TreatWarningsAsErrors=true
+dotnet restore AIEngineeringPatterns.slnx --locked-mode --force-evaluate --configfile NuGet.Config -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low -p:TreatWarningsAsErrors=true
 dotnet build AIEngineeringPatterns.slnx -c Release --no-restore -p:TreatWarningsAsErrors=true
 dotnet test AIEngineeringPatterns.slnx -c Release --no-build --settings eng/verification.runsettings
 dotnet format AIEngineeringPatterns.slnx --no-restore --verify-no-changes

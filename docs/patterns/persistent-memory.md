@@ -18,7 +18,7 @@ The offline conversation fixture assembles a scoped active prompt and records co
 
 ```mermaid
 flowchart LR
-    A["MemoryDemos"] --> B["ConversationMemory"] --> C["SqliteSessionStore"]
+    A["MemoryDemos"] --> X["MemoryDialogue"] --> B["ConversationMemory"] --> C["SqliteSessionStore"]
 ```
 
 ## Implementation Walkthrough
@@ -28,7 +28,8 @@ The fixture reopens a temporary store between turns. Use separate save and resum
 ## Relevant Source Files
 
 - [MemoryDemos.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryDemos.cs)
-- [SqliteSessionStore.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/SqliteSessionStore.cs)
+- [MemoryDialogue.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryDialogue.cs)
+- [SqliteSessionStore.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/Storage/SqliteSessionStore.cs)
 - [MemoryChat.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/MemoryChat.cs)
 - [ConversationMemory.cs](../../src/AIEngineeringPatterns.Patterns/ContextAndMemory/ConversationMemory.cs)
 
@@ -50,9 +51,11 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Harbor kit stock is 12 units (turn 6).",
-  "storage": "sqlite",
-  "completedTurns": 7,
-  "restoredCompletedTurns": 6
+  "value": {
+    "storage": "sqlite",
+    "completedTurns": 7,
+    "restoredCompletedTurns": 6
+  }
 }
 ```
 
@@ -64,7 +67,7 @@ The memory runtime and store suites check budget, order, retention and scope. Pr
 dotnet test AIEngineeringPatterns.slnx -c Release --no-build --filter "FullyQualifiedName~MemoryRuntimeTests|FullyQualifiedName~MemoryStoreTests|FullyQualifiedName~CliProcessTests"
 ```
 
-[MemoryRuntimeTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryRuntimeTests.cs) · [MemoryStoreTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryStoreTests.cs) · [CliProcessTests.cs](../../tests/AIEngineeringPatterns.Tests/Console/CliProcessTests.cs)
+[MemoryRuntimeTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/MemoryRuntimeTests.cs) · [MemoryStoreTests.cs](../../tests/AIEngineeringPatterns.Tests/ContextAndMemory/Storage/MemoryStoreTests.cs) · [CliProcessTests.cs](../../tests/AIEngineeringPatterns.Tests/Console/CliProcessTests.cs)
 
 ## Advantages and Disadvantages
 

@@ -24,7 +24,6 @@ internal sealed record RagEvidence(string CorpusFingerprint, string IngestionRev
 
 internal static class RagDemos
 {
-    private const int SmallChunkCharacters = 108;
     private const int SmallContextBytes = 128;
     private const string HarborStock = "How many Harbor kit stock units are available?";
 
@@ -39,7 +38,7 @@ internal static class RagDemos
             new(RagSearchMode.Keyword, Rerank: false)),
         new("hybrid-search", "Fuse the keyword and vector rankings with reciprocal rank fusion.", "Harbor dispatch shipping", new()),
         new("document-chunking", "Pack complete Markdown lines into bounded, citable chunks.", HarborStock, new(),
-            ChunkCharacters: SmallChunkCharacters),
+            ChunkCharacters: DocumentIngestion.MinimumChunkCharacters),
         new("embedding-generation", "Inspect the deterministic query and selected chunk vectors.", "Harbor storage", new(RagSearchMode.Vector)),
         new("metadata-filtering", "Restrict the authorized index to equipment before scoring.", HarborStock, new(Topic: RagTopic.Equipment)),
         new("query-rewriting", "Rewrite catalog abbreviations before an exact-term search.", "wkshp hrs",

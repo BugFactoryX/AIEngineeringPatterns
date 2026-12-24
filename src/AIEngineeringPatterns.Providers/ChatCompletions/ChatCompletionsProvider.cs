@@ -14,6 +14,11 @@ internal abstract class ChatCompletionsProvider(string model, bool official) : I
         }
 
         var message = choice.Message;
+        if (message.Role is not (null or "assistant"))
+        {
+            throw WireText.InvalidResponse();
+        }
+
         var hasCalls = message.ToolCalls is { Length: > 0 };
         if (message.FunctionCall is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } ||
             (request.Tools is null && (hasCalls || choice.FinishReason == "tool_calls")))
@@ -152,7 +157,12 @@ internal abstract class ChatCompletionsProvider(string model, bool official) : I
 
     private static void ValidateMessage(WireMessage message)
     {
-        if (message.ToolCalls is { Length: > 0 } || message.FunctionCall is { ValueKind: JsonValueKind.Object })
+        if (message.Role is not (null or "assistant"))
+        {
+            throw WireText.InvalidResponse();
+        }
+
+        if (message.ToolCalls is { Length: > 0 } || message.FunctionCall is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) })
         {
             throw WireText.UnexpectedTool();
         }

@@ -19,9 +19,12 @@ public sealed class LocalMcpSession : IAsyncDisposable
     internal const string LookupName = "lookup_product";
     internal const string AllowedSku = "KIT-1042";
     internal const string StockPrompt = "explain_stock";
-    private const int PageLimit = 8;
     private const int TextLimit = 2048;
     private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan HttpHandshakeTimeout = TimeSpan.FromSeconds(8);
+    // STDIO also starts a new .NET process. Cold starts on a busy host can exceed the HTTP handshake budget.
+    // Reserve half the default run budget for startup, leaving time for discovery and the actual operation.
+    private static readonly TimeSpan StdioHandshakeTimeout = TimeSpan.FromSeconds(15);
     private readonly McpClient _client;
     private readonly McpAccess _access;
     private readonly ITool _lookup = SyntheticInventory.CreateLookup();
@@ -51,6 +54,18 @@ public sealed class LocalMcpSession : IAsyncDisposable
     public McpTarget Target { get; }
 
     public McpConnection Connection { get; }
+
+    internal static Tool ValidateLookupOffer(IReadOnlyList<Tool> offer, ITool lookup)
+    {
+        if (offer is not [var available] || available is null || available.Name != LookupName ||
+            !JsonElement.DeepEquals(available.InputSchema, lookup.Definition.Signature.InputSchema) ||
+            available.OutputSchema is not { } outputSchema || !JsonElement.DeepEquals(outputSchema, lookup.Definition.OutputSchema))
+        {
+            throw new LocalMcpException(RunProblemCode.McpProtocolError, "The peer did not advertise the registered tool and schemas.");
+        }
+
+        return available;
+    }
 
     internal static JsonElement ValidateLookupResult(CallToolResult result, ITool lookup, string target)
     {
@@ -94,17 +109,21 @@ public sealed class LocalMcpSession : IAsyncDisposable
 
     public async Task<IReadOnlyList<McpItem>> ListToolsAsync(CancellationToken cancellationToken)
     {
-        var tools = await ReadOfferAsync(cancellationToken);
-        return tools.Select(tool => new McpItem(tool.Name, $"{Target.PeerId}/{tool.Name}", BoundedText(tool.Description ?? ""))).ToArray();
+        var tool = await ReadOfferAsync(cancellationToken);
+        return [new McpItem(tool.Name, $"{Target.PeerId}/{tool.Name}", BoundedText(tool.Description ?? string.Empty))];
     }
 
     public async Task<IReadOnlyList<McpItem>> ListResourcesAsync(CancellationToken cancellationToken)
     {
         Require(Connection.Resources);
         var page = await RequestAsync(token => _client.ListResourcesAsync(new ListResourcesRequestParams(), token), cancellationToken);
-        CheckPage(page.Resources.Count, page.NextCursor);
-        return page.Resources.Select(resource =>
-            new McpItem(BoundedText(resource.Name), BoundedText(resource.Uri), BoundedText(resource.Description ?? ""))).ToArray();
+        if (page.NextCursor is not null || page.Resources is not [var resource] || resource is null ||
+            !string.Equals(resource.Uri, ResourceUri, StringComparison.Ordinal))
+        {
+            throw InvalidResult();
+        }
+
+        return [new McpItem(BoundedText(resource.Name), ResourceUri, BoundedText(resource.Description ?? string.Empty))];
     }
 
     public async Task<string> ReadGuideAsync(CancellationToken cancellationToken)
@@ -120,16 +139,20 @@ public sealed class LocalMcpSession : IAsyncDisposable
     {
         Require(Connection.Prompts);
         var page = await RequestAsync(token => _client.ListPromptsAsync(new ListPromptsRequestParams(), token), cancellationToken);
-        CheckPage(page.Prompts.Count, page.NextCursor);
-        return page.Prompts.Select(prompt =>
-            new McpItem(BoundedText(prompt.Name), $"{Target.PeerId}/{BoundedText(prompt.Name)}", BoundedText(prompt.Description ?? ""))).ToArray();
+        if (page.NextCursor is not null || page.Prompts is not [var prompt] || prompt is null ||
+            !string.Equals(prompt.Name, StockPrompt, StringComparison.Ordinal))
+        {
+            throw InvalidResult();
+        }
+
+        return [new McpItem(prompt.Name, $"{Target.PeerId}/{prompt.Name}", BoundedText(prompt.Description ?? string.Empty))];
     }
 
     public async Task<string> ReadPromptAsync(CancellationToken cancellationToken)
     {
         Require(Connection.Prompts);
         var result = await RequestAsync(token => _client.GetPromptAsync(new GetPromptRequestParams { Name = StockPrompt }, token), cancellationToken);
-        return result.Messages is [{ Content: TextContentBlock text }] ? BoundedText(text.Text) : throw InvalidResult();
+        return result.Messages is [{ Role: Role.User, Content: TextContentBlock text }] ? BoundedText(text.Text) : throw InvalidResult();
     }
 
     public async Task<JsonElement> LookupAsync(string qualifiedTool, JsonElement arguments, CancellationToken cancellationToken)
@@ -152,17 +175,10 @@ public sealed class LocalMcpSession : IAsyncDisposable
             throw new LocalMcpException(RunProblemCode.McpAuthorizationFailed, "The SKU is outside the client's local tool scope.");
         }
 
-        var offer = await ReadOfferAsync(cancellationToken);
-        if (offer is not [var available] || available.Name != LookupName ||
-            !JsonElement.DeepEquals(available.InputSchema, _lookup.Definition.Signature.InputSchema) ||
-            available.OutputSchema is not { } outputSchema || !JsonElement.DeepEquals(outputSchema, _lookup.Definition.OutputSchema))
-        {
-            throw new LocalMcpException(RunProblemCode.McpProtocolError, "The peer did not advertise the registered tool and schemas.");
-        }
-
+        var available = await ReadOfferAsync(cancellationToken);
         var parameters = new CallToolRequestParams
         {
-            Name = LookupName,
+            Name = available.Name,
             Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(binding.Arguments)
         };
         var result = await RequestAsync(token => CallLookupAsync(parameters, token), cancellationToken);
@@ -260,17 +276,16 @@ public sealed class LocalMcpSession : IAsyncDisposable
         }
     }
 
-    private async Task<IReadOnlyList<Tool>> ReadOfferAsync(CancellationToken cancellationToken)
+    private async Task<Tool> ReadOfferAsync(CancellationToken cancellationToken)
     {
         Require(Connection.Tools);
         var page = await RequestAsync(token => _client.ListToolsAsync(new ListToolsRequestParams(), token), cancellationToken);
-        CheckPage(page.Tools.Count, page.NextCursor);
-        if (page.Tools.Any(tool => !string.Equals(tool.Name, LookupName, StringComparison.Ordinal)))
+        if (page.NextCursor is not null || page.Tools.Count != 1)
         {
-            throw new LocalMcpException(RunProblemCode.McpProtocolError, "The peer advertised an unknown tool.");
+            throw InvalidResult();
         }
 
-        return page.Tools.ToArray();
+        return ValidateLookupOffer(page.Tools.ToArray(), _lookup);
     }
 
     private async Task<T> RequestAsync<T>(Func<CancellationToken, ValueTask<T>> invoke, CancellationToken cancellationToken)
@@ -343,11 +358,14 @@ public sealed class LocalMcpSession : IAsyncDisposable
         McpClient? client = null;
         try
         {
+            var handshakeTimeout = target.Transport == McpTransport.Stdio ? StdioHandshakeTimeout : HttpHandshakeTimeout;
             client = await McpClient.CreateAsync(transport, new McpClientOptions
             {
                 ClientInfo = new Implementation { Name = "aipatterns-local", Version = "1.0.0" },
                 ProtocolVersion = target.ProtocolVersion,
-                InitializationTimeout = TimeSpan.FromSeconds(8)
+                // A shorter discovery probe can trigger a fallback before the pinned peer is ready.
+                InitializationTimeout = handshakeTimeout,
+                DiscoverProbeTimeout = handshakeTimeout
             }, cancellationToken: cancellationToken);
 
             if (!string.Equals(client.NegotiatedProtocolVersion, target.ProtocolVersion, StringComparison.Ordinal) ||
@@ -428,16 +446,8 @@ public sealed class LocalMcpSession : IAsyncDisposable
         }
     }
 
-    private static void CheckPage(int count, string? cursor)
-    {
-        if (count > PageLimit || cursor is not null)
-        {
-            throw InvalidResult();
-        }
-    }
-
-    private static string BoundedText(string value) =>
-        Encoding.UTF8.GetByteCount(value) <= TextLimit ? value : throw InvalidResult();
+    private static string BoundedText(string? value) =>
+        value is not null && Encoding.UTF8.GetByteCount(value) <= TextLimit ? value : throw InvalidResult();
 
     private static LocalMcpException InvalidResult() =>
         new(RunProblemCode.InvalidToolResult, "The peer returned an invalid or oversized result.");

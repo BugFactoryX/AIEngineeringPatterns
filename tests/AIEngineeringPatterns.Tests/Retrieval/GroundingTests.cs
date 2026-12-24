@@ -46,6 +46,31 @@ public sealed class GroundingTests
     }
 
     [Fact]
+    public void ASearchFromAnotherScopeCannotGroundAnAnswerEvenWhenDocumentIdsMatch()
+    {
+        var source = RagFixture.Sources.First(document => document.Id == "harbor-stock");
+        var partnerSource = source with
+        {
+            Workspace = RagWorkspace.Partner,
+            Markdown = source.Markdown.Replace("Stock units: 12", "Stock units: 97", StringComparison.Ordinal)
+        };
+        RagSource[] sources = [source, partnerSource];
+        var visitor = DocumentIngestion.Ingest(sources, RagFixture.Visitor, DocumentIngestion.DefaultChunkCharacters, CancellationToken.None);
+        var partner = DocumentIngestion.Ingest(sources, new RagScope(RagWorkspace.Partner, RagReader.Visitor),
+            DocumentIngestion.DefaultChunkCharacters, CancellationToken.None);
+        var partnerSearch = Search(partner, RagTopic.Equipment);
+
+        Assert.Equal(visitor.Documents[0].Id, partner.Documents[0].Id);
+        Assert.Contains(partnerSearch.TopHits, hit => hit.Chunk.Facts.Any(fact => fact.Value == 97));
+        Assert.Throws<ArgumentException>(() => RagGrounding.Assemble(visitor, partnerSearch,
+            RagGrounding.DefaultContextBytes, Offline, CancellationToken.None));
+        var changed = DocumentIngestion.Ingest([source with { Markdown = partnerSource.Markdown }], RagFixture.Visitor,
+            DocumentIngestion.DefaultChunkCharacters, CancellationToken.None);
+        Assert.Throws<ArgumentException>(() => RagGrounding.Assemble(visitor, Search(changed, RagTopic.Equipment),
+            RagGrounding.DefaultContextBytes, Offline, CancellationToken.None));
+    }
+
+    [Fact]
     public void OnlyTheAuthorizedProjectedFactsReachTheFixtureAndTheAnswerNamesARealLine()
     {
         var search = Search(Corpus, null);

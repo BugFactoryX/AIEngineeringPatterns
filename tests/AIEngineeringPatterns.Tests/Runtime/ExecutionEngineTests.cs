@@ -42,6 +42,47 @@ public sealed class ExecutionEngineTests
     }
 
     [Fact]
+    public void AdmissionRejectsMissingConfigurationAndInvalidRegisteredMessages()
+    {
+        var engine = CreateEngine(_ => throw new InvalidOperationException("Admission must not resolve a provider."));
+        Assert.Equal(RunProblemCode.PatternNotFound, engine.Prepare(null!, Offline()).Problem?.Code);
+        Assert.Equal(RunProblemCode.InvalidConfiguration, engine.Prepare("provider-abstraction", null!).Problem?.Code);
+        Assert.Equal(RunProblemCode.InvalidConfiguration, engine.Prepare("provider-abstraction", Offline() with { Limits = null! }).Problem?.Code);
+
+        var catalog = new PatternCatalog([new PatternCategory("fixture", "Fixture")],
+            [new PatternDescriptor("example", "Example", ["fixture"], PatternStatus.Available)]);
+        var scenario = new PatternScenario("example", "Exercise registration.", ChatOperation.Completion,
+            [new ChatMessage(MessageRole.User, "fixture")]);
+
+        Assert.Throws<ArgumentException>(() => new PatternRegistry(catalog, [scenario with { Messages = [null!] }]));
+        Assert.Throws<ArgumentException>(() => new PatternRegistry(catalog, [scenario with
+        {
+            Messages = [new ChatMessage(MessageRole.Assistant, null!, [new ToolCall("call", "fixture", "{}")])]
+        }]));
+    }
+
+    [Fact]
+    public void RegisteredToolHistoryIsAnImmutablePromptSnapshot()
+    {
+        var catalog = new PatternCatalog([new PatternCategory("fixture", "Fixture")],
+            [new PatternDescriptor("example", "Example", ["fixture"], PatternStatus.Available)]);
+        var proposals = new List<ToolCall> { new("call", "fixture", "{}") };
+        var scenario = new PatternScenario("example", "Exercise registration.", ChatOperation.Completion,
+        [
+            new ChatMessage(MessageRole.User, "fixture"),
+            new ChatMessage(MessageRole.Assistant, string.Empty, proposals),
+            new ChatMessage(MessageRole.Tool, "{}", ToolCallId: "call", ToolName: "fixture")
+        ]);
+        var engine = new PatternExecutionEngine(new PatternRegistry(catalog, [scenario]), _ => throw new InvalidOperationException(), TimeProvider.System);
+        var plan = Assert.IsType<RunPlan>(engine.Prepare("example", Offline()).Plan);
+        var fingerprint = plan.PromptFingerprint;
+
+        proposals[0] = proposals[0] with { Arguments = "{\"changed\":true}" };
+
+        Assert.Equal(fingerprint, plan.PromptFingerprint);
+    }
+
+    [Fact]
     public void AdmissionReservesPriceFromBothTokenLimits()
     {
         var engine = CreateEngine(_ => throw new InvalidOperationException("Admission must not resolve a provider."));
@@ -73,6 +114,40 @@ public sealed class ExecutionEngineTests
         Assert.Equal("partial", result.Text);
         Assert.Equal(1, result.Metrics.AttemptedRequests);
         Assert.Equal(UsageSource.Unknown, result.Metrics.Usage.Source);
+    }
+
+    [Theory]
+    [InlineData((ChatStopReason)99, UsageSource.Reported, 17)]
+    [InlineData(ChatStopReason.Completed, (UsageSource)99, 17)]
+    [InlineData(ChatStopReason.Completed, UsageSource.Reported, -1)]
+    public async Task AnInvalidTerminalRecordCannotBecomeASuccessfulRun(ChatStopReason reason, UsageSource source, int inputTokens)
+    {
+        var response = new ChatResponse("fixture", new ChatTermination(reason, new TokenUsage(inputTokens, 4, source)));
+        var engine = CreateEngine(_ => new WaitingProvider(response));
+        var plan = Assert.IsType<RunPlan>(engine.Prepare("provider-abstraction", Offline()).Plan);
+
+        var result = await engine.ExecuteAsync(plan, null, CancellationToken.None);
+
+        Assert.Equal(RunStatus.Failed, result.Status);
+        Assert.Equal(RunProblemCode.InvalidResponse, result.Problem?.Code);
+        Assert.Equal(TokenUsage.Unknown, result.Metrics.Usage);
+        Assert.Equal(1, result.Metrics.AttemptedRequests);
+    }
+
+    [Fact]
+    public async Task InvalidStreamUsagePreservesThePartialTextAndFailsTheRun()
+    {
+        var provider = new FixedProvider([new ChatUpdate.Text("partial"),
+            new ChatUpdate.Completed(new ChatTermination(ChatStopReason.Completed, new TokenUsage(17, -1, UsageSource.Reported)))]);
+        var engine = CreateEngine(_ => provider);
+        var plan = Assert.IsType<RunPlan>(engine.Prepare("streaming-responses", Offline()).Plan);
+
+        var result = await engine.ExecuteAsync(plan, null, CancellationToken.None);
+
+        Assert.Equal(RunStatus.Failed, result.Status);
+        Assert.Equal(RunProblemCode.InvalidResponse, result.Problem?.Code);
+        Assert.Equal("partial", result.Text);
+        Assert.Equal(TokenUsage.Unknown, result.Metrics.Usage);
     }
 
     [Fact]

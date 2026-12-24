@@ -211,6 +211,24 @@ public sealed class ToolPolicyTests
     }
 
     [Fact]
+    public async Task APolicyCodeReturnedAfterDispatchCannotBePresentedAsARejectedProposal()
+    {
+        var tool = new CallbackTool(ToolEffect.SimulatedWrite, (_, _, _) => ValueTask.FromResult(new ToolResponse(ToolOutcome.Failed,
+            Problem: new RunProblem(RunProblemCode.ToolApprovalDenied, "The fixture failed after dispatch."))));
+        var model = new ToolModel(Propose(new ToolCall("write", Name, East)), Answer());
+        var (engine, plan) = Prepare(tool, model, new ToolLimits(1, 1, 1, 10), expectedRejection: RunProblemCode.ToolApprovalDenied);
+
+        var result = await engine.ExecuteAsync(plan, null, CancellationToken.None, Approve);
+
+        Assert.Equal(RunStatus.Failed, result.Status);
+        Assert.Equal(RunProblemCode.ToolApprovalDenied, result.Problem?.Code);
+        var item = Assert.Single(result.Tools!.Events);
+        Assert.Single(item.Attempts);
+        Assert.True(item.EffectUncertain);
+        Assert.Single(model.Requests);
+    }
+
+    [Fact]
     public async Task RepeatedEffectReusesTheSettledOperationWithoutAnotherApprovalOrDispatch()
     {
         var approvals = new List<ToolApprovalTicket>();
@@ -258,11 +276,15 @@ public sealed class ToolPolicyTests
         Assert.Equal(0, requests);
     }
 
-    [Fact]
-    public async Task InvalidToolResultsDoNotEnterTheModelConversation()
+    [Theory]
+    [InlineData("""{"sku":42}""")]
+    [InlineData("""{"sku":"KIT-2084","sku":"KIT-1042"}""")]
+    [InlineData("""{"sku":"\uD800"}""")]
+    public async Task InvalidToolResultsDoNotEnterTheModelConversation(string json)
     {
+        using var document = JsonDocument.Parse(json);
         var tool = new CallbackTool(ToolEffect.ReadOnly, (_, _, _) =>
-            ValueTask.FromResult(new ToolResponse(ToolOutcome.Succeeded, new ToolOutput(JsonSerializer.SerializeToElement(new { sku = 42 })))));
+            ValueTask.FromResult(new ToolResponse(ToolOutcome.Succeeded, new ToolOutput(document.RootElement))));
         var model = new ToolModel(Propose(new ToolCall("malformed", Name, East)));
         var (engine, plan) = Prepare(tool, model, new ToolLimits(1, 1, 1, 10));
 
@@ -286,8 +308,22 @@ public sealed class ToolPolicyTests
         Assert.Same(tool, registry.Find(Name));
     }
 
+    [Fact]
+    public void ToolOfferOwnsItsSchemasAndRejectsDuplicateDefinitions()
+    {
+        ToolOffer offer;
+        using (var document = JsonDocument.Parse("""{"type":"object"}"""))
+        {
+            offer = new ToolOffer([new ToolSignature(Name, "Read the fixture.", document.RootElement)]);
+        }
+
+        var signature = Assert.Single(offer.Functions);
+        Assert.Equal("object", signature.InputSchema.GetProperty("type").GetString());
+        Assert.Throws<ArgumentException>(() => new ToolOffer([signature, signature]));
+    }
+
     private static (PatternExecutionEngine Engine, RunPlan Plan) Prepare(ITool tool, ToolModel model, ToolLimits limits,
-        bool parallel = false, int rounds = 1)
+        bool parallel = false, int rounds = 1, RunProblemCode? expectedRejection = null)
     {
         const string id = "tool-fixture";
         var category = new PatternCategory("fixtures", "Fixtures");
@@ -295,7 +331,7 @@ public sealed class ToolPolicyTests
         var tools = new ToolRegistry([tool]);
         var scope = tool.Definition.Permission;
         var round = new ToolRound("choose", tools.Discover(scope, parallel), scope, ["KIT-1042", "KIT-2084"]);
-        var workflow = new ToolWorkflow(() => tools, Enumerable.Repeat(round, rounds).ToArray(), limits);
+        var workflow = new ToolWorkflow(() => tools, Enumerable.Repeat(round, rounds).ToArray(), limits, expectedRejection);
         var scenario = new PatternScenario(id, "Exercise the dispatch policy.", ChatOperation.ToolCalling,
             [new ChatMessage(MessageRole.User, "Read the fixture.")], ToolWorkflow: workflow);
         var engine = new PatternExecutionEngine(new PatternRegistry(catalog, [scenario]), _ => model, TimeProvider.System);

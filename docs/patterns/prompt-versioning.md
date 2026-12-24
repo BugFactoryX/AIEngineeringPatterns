@@ -27,6 +27,7 @@ Run the second packaged routing prompt on a reset-link ticket. Compare the revis
 
 ## Relevant Source Files
 
+- [route-ticket-v2.md](../../src/AIEngineeringPatterns.Patterns/PromptEngineering/Prompts/route-ticket-v2.md)
 - [PromptDemos.cs](../../src/AIEngineeringPatterns.Patterns/PromptEngineering/PromptDemos.cs)
 - [ChatContracts.cs](../../src/AIEngineeringPatterns.Core/Runtime/ChatContracts.cs)
 - [DeterministicMockProvider.cs](../../src/AIEngineeringPatterns.Patterns/LlmIntegration/DeterministicMockProvider.cs)

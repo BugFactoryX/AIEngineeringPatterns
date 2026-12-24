@@ -1,4 +1,4 @@
-namespace AIEngineeringPatterns.Tests.ContextAndMemory;
+namespace AIEngineeringPatterns.Tests.ContextAndMemory.Storage;
 
 public sealed class MemoryStoreTests
 {
@@ -159,6 +159,7 @@ public sealed class MemoryStoreTests
     [InlineData("UPDATE sessions SET snapshot = json_set(snapshot, '$.turns[0].outcome', json('{\"turn\":null,\"value\":null}'))")]
     [InlineData("UPDATE sessions SET snapshot = json_set(snapshot, '$.turns[0].outcome', json('{}'))")]
     [InlineData("UPDATE sessions SET snapshot = json_set(snapshot, '$.scope.owner', 2)")]
+    [InlineData("UPDATE sessions SET snapshot = replace(snapshot, '\"value\":12}', '\"value\":999,\"value\":12}')")]
     public void KnownScopeRejectsAnInvalidStoredOutcomeOrPayload(string sql)
     {
         using var home = new TestMemoryHome();
@@ -192,6 +193,21 @@ public sealed class MemoryStoreTests
         }
     }
 
+    [Fact]
+    public void NonLocalStorageLocationsAreRejectedBeforeOpeningTheDatabase()
+    {
+        var locations = OperatingSystem.IsWindows()
+            ? new[] { "relative-memory", @"\\fixture.invalid\share\memory", "//fixture.invalid/share/memory" }
+            : ["relative-memory"];
+
+        foreach (var location in locations)
+        {
+            var store = new SqliteSessionStore(location);
+            var error = Assert.Throws<MemoryStoreException>(() => store.Read(Primary, new MemoryClock().GetUtcNow(), CancellationToken.None));
+            Assert.Equal(RunProblemCode.MemoryUnavailable, error.Problem.Code);
+        }
+    }
+
     private static TurnInput Draft(string id, int value) =>
         new(id, $"Synthetic stock observation {value}.", Stock, new MemoryFact(Stock, value), Retain: true);
 
@@ -209,49 +225,5 @@ public sealed class MemoryStoreTests
         public override DateTimeOffset GetUtcNow() => _now;
 
         internal void Advance(TimeSpan duration) => _now += duration;
-    }
-}
-
-internal sealed class TestMemoryHome : IDisposable
-{
-    private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("aipatterns-test-memory-");
-
-    internal string Path => _directory.FullName;
-
-    internal string Database => System.IO.Path.Combine(StorePath, SqliteSessionStore.DatabaseName);
-
-    private string StorePath => System.IO.Path.Combine(Path, SqliteSessionStore.StoreDirectory);
-
-    internal SqliteSessionStore Open() => new(StorePath);
-
-    internal SqliteConnection Connect()
-    {
-        var settings = new SqliteConnectionStringBuilder { DataSource = Database, Pooling = false };
-        var connection = new SqliteConnection(settings.ToString());
-        try
-        {
-            connection.Open();
-            return connection;
-        }
-        catch
-        {
-            connection.Dispose();
-            throw;
-        }
-    }
-
-    public void Dispose()
-    {
-        if (Directory.Exists(StorePath))
-        {
-            foreach (var suffix in new[] { "", "-journal", "-wal", "-shm" })
-            {
-                File.Delete(Database + suffix);
-            }
-
-            Directory.Delete(StorePath);
-        }
-
-        _directory.Delete();
     }
 }

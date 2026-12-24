@@ -1,5 +1,6 @@
 namespace AIEngineeringPatterns.Tests.Console;
 
+[Collection(LocalHostCollection.Name)]
 public sealed class ConsoleApplicationTests
 {
     // The test deadline detects blocked input and allows for fixture file I/O under parallel test load.
@@ -110,6 +111,30 @@ public sealed class ConsoleApplicationTests
         Assert.Empty(error.ToString());
     }
 
+    [Fact]
+    public async Task MissingPackagedDocumentationProducesAGuideFailureOnStderr()
+    {
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+        var catalog = PlannedCatalog.Load();
+        var directory = Directory.CreateTempSubdirectory("aipatterns-missing-guide-");
+        try
+        {
+            var application = new ConsoleApplication(catalog, new PatternDocumentation(catalog, directory.FullName),
+                CreateEngine(catalog), output, error);
+
+            var code = await application.RunAsync(["docs", "provider-abstraction"], CancellationToken.None);
+
+            Assert.Equal(1, code);
+            Assert.Empty(output.ToString());
+            Assert.Contains("The packaged pattern guide could not be read.", error.ToString(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            directory.Delete();
+        }
+    }
+
     [Theory]
     [InlineData("docs", "unknown")]
     [InlineData("docs", "../LICENSE")]
@@ -215,7 +240,7 @@ public sealed class ConsoleApplicationTests
         using var error = new StringWriter();
         var application = CreateApplication(output, error);
 
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        using var deadline = new CancellationTokenSource(LocalHostCollection.OfflineBatchDeadline);
         var exit = await application.RunAsync(["run", "--all", "--json"], deadline.Token);
 
         using var result = JsonDocument.Parse(output.ToString());

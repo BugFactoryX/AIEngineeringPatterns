@@ -50,17 +50,19 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "Discovery completed. The separate tool operation requires approval.",
-  "connection": {
-    "peer": "catalog",
-    "transport": "StreamableHttp",
-    "negotiatedVersion": "2026-07-28",
-    "tools": true,
-    "resources": true,
-    "prompts": true,
-    "statefulSession": false
-  },
-  "approved": false,
-  "executions": 0
+  "value": {
+    "connection": {
+      "peer": "catalog",
+      "transport": "StreamableHttp",
+      "negotiatedVersion": "2026-07-28",
+      "tools": true,
+      "resources": true,
+      "prompts": true,
+      "statefulSession": false
+    },
+    "approved": false,
+    "executions": 0
+  }
 }
 ```
 

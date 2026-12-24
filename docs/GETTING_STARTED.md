@@ -89,7 +89,7 @@ The lessons use the packaged synthetic Markdown and an in-memory index. The embe
 
 ## Context and Memory
 
-Choose a lesson in the Context and Memory category. The result shows the session ID, turn order, active facts, memory matches, before and after token estimates, and actual elapsed time. The fixture reports its token usage as simulated. Choose **Run and show the conversation history** or use `--show-history` to see the original synthetic messages.
+Choose a lesson in the Context and Memory category. The result shows the session ID, turn order, active facts, memory matches, before and after token estimates, and actual elapsed time. The fixture reports its token usage as simulated. Choose **Run and show the conversation history** or use `--show-history` to see the original user utterances and the assistant answers rendered from validated outcomes.
 
 ```sh
 aipatterns run conversation-summarization --show-history
@@ -101,7 +101,7 @@ aipatterns run persistent-memory --memory-action delete --session workbench
 
 The three persistent actions open the same named SQLite session under the active local fixture owner. Save records a turn. Run Resume in another process to use the committed memory. Delete removes the selected session. The default `persistent-memory` demo uses a temporary database. The menu's Session-Based Memory actions share an in-memory store within one application process.
 
-Explicit persistence uses the operating system's per-user local application data directory under `AIEngineeringPatterns/context-memory-v1`. For an isolated fixture run, set `AIPATTERNS_MEMORY_HOME` to an absolute, local directory and the application creates a private `context-memory-v1` child there. [Context and Memory lessons](patterns/context-and-memory.md) · [Retention and isolation](ARCHITECTURE.md#conversation-memory)
+Explicit persistence uses the operating system's per-user local application data directory under `AIEngineeringPatterns/context-memory-v1`. For an isolated fixture run, set `AIPATTERNS_MEMORY_HOME` to an absolute, user-private local directory. The application creates a `context-memory-v1` child there. Unix requires owner-only access to the child. Windows inherits the parent directory permissions and rejects UNC paths and mapped network drives. [Context and Memory lessons](patterns/context-and-memory.md) · [Retention and isolation](ARCHITECTURE.md#conversation-memory)
 
 ## Publish
 

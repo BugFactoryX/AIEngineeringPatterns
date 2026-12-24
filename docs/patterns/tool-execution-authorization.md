@@ -50,19 +50,25 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "The tool did not run because KIT-2084 is outside this run's scope.",
-  "toolCalls": 1,
-  "attemptedExecutions": 0,
-  "events": [
-    {
-      "tool": "lookup_product",
-      "arguments": {
-        "sku": "KIT-2084"
-      },
-      "validation": "valid",
-      "status": "rejected",
-      "attempts": 0
-    }
-  ]
+  "tools": {
+    "calls": 1,
+    "attemptedExecutions": 0,
+    "events": [
+      {
+        "callId": "call-companion",
+        "toolName": "lookup_product",
+        "arguments": {
+          "sku": "KIT-2084"
+        },
+        "validation": "valid",
+        "status": "rejected",
+        "problem": {
+          "code": "toolNotAllowed"
+        },
+        "attempts": []
+      }
+    ]
+  }
 }
 ```
 

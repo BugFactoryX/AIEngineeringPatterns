@@ -98,6 +98,11 @@ public sealed class PatternExecutionEngine(PatternRegistry registry, Func<ModelP
                 var response = plan.Operation == ChatOperation.Streaming
                     ? new ChatResponse(string.Empty, await StreamAsync(provider, request))
                     : await provider.CompleteAsync(request, token);
+                if (response is null || response.Text is null || response.Termination is null)
+                {
+                    throw new ChatProviderException(RunProblemCode.InvalidResponse, "The provider returned an invalid chat response.");
+                }
+
                 var terminal = response.Termination;
                 if (plan.Operation != ChatOperation.Streaming)
                 {
@@ -214,16 +219,20 @@ public sealed class PatternExecutionEngine(PatternRegistry registry, Func<ModelP
 
                 switch (update)
                 {
-                    case ChatUpdate.Text delta when delta.Value.Length > 0:
-                        AppendResponse(text, delta.Value);
+                    case ChatUpdate.Text { Value: { Length: > 0 } delta }:
+                        AppendResponse(text, delta);
                         firstText ??= timeProvider.GetElapsedTime(dispatched).TotalMilliseconds;
                         chunks++;
-                        onDelta?.Invoke(delta.Value);
+                        onDelta?.Invoke(delta);
+                        break;
+                    case ChatUpdate.Text { Value: "" }:
                         break;
                     case ChatUpdate.Completed completed:
                         terminal = completed.Termination;
                         Record(terminal);
                         break;
+                    default:
+                        throw new ChatProviderException(RunProblemCode.InvalidResponse, "The stream emitted an invalid update.");
                 }
             }
 
@@ -232,6 +241,12 @@ public sealed class PatternExecutionEngine(PatternRegistry registry, Func<ModelP
 
         void Record(ChatTermination terminal)
         {
+            if (terminal is null || !Enum.IsDefined(terminal.Reason) || terminal.Usage is not { } usage ||
+                !Enum.IsDefined(usage.Source) || usage.InputTokens < 0 || usage.OutputTokens < 0)
+            {
+                throw new ChatProviderException(RunProblemCode.InvalidResponse, "The provider returned an invalid termination or usage record.");
+            }
+
             steps[^1] = steps[^1] with { Usage = terminal.Usage };
             reportedModel = terminal.ReportedModel;
         }

@@ -43,11 +43,31 @@ public sealed record ToolDefinition
 
 public sealed record ToolSignature(string Name, string Description, JsonElement InputSchema);
 
-public sealed class ToolOffer(IEnumerable<ToolSignature> functions, bool parallel = false)
+public sealed class ToolOffer
 {
-    public IReadOnlyList<ToolSignature> Functions { get; } = Array.AsReadOnly(functions.ToArray());
+    public ToolOffer(IEnumerable<ToolSignature> functions, bool parallel = false)
+    {
+        ArgumentNullException.ThrowIfNull(functions);
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        var signatures = new List<ToolSignature>();
+        foreach (var function in functions)
+        {
+            if (function is null || !ToolCall.IsIdentifier(function.Name, 64) || string.IsNullOrWhiteSpace(function.Description) ||
+                function.InputSchema.ValueKind != JsonValueKind.Object || !names.Add(function.Name))
+            {
+                throw new ArgumentException("A tool offer requires unique registered names and valid input schemas.", nameof(functions));
+            }
 
-    public bool Parallel { get; } = parallel;
+            signatures.Add(function with { InputSchema = function.InputSchema.Clone() });
+        }
+
+        Functions = signatures.AsReadOnly();
+        Parallel = parallel;
+    }
+
+    public IReadOnlyList<ToolSignature> Functions { get; }
+
+    public bool Parallel { get; }
 }
 
 public sealed record ToolCall(string Id, string Name, string Arguments, bool HasProviderId = true)

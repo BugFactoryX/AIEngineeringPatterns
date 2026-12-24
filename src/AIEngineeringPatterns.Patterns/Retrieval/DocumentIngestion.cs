@@ -3,17 +3,18 @@ namespace AIEngineeringPatterns.Patterns.Retrieval;
 internal static class DocumentIngestion
 {
     internal const int DefaultChunkCharacters = 160;
+    internal const int MinimumChunkCharacters = 108;
     internal const string Revision = "markdown-lines-v1";
     private const int MaxSources = 24;
     private const int MaxDocumentCharacters = 4096;
-    private const int MaxLineCharacters = 108;
+    private const int MaxLineCharacters = MinimumChunkCharacters;
     private const int MaxIdCharacters = 48;
     private static readonly Regex OrderedListMarker = new("^[0-9]{1,9}[.)]\\s", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     internal static RagCorpus Ingest(IReadOnlyList<RagSource> sources, RagScope scope, int chunkCharacters, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (sources.Count > MaxSources || chunkCharacters is < MaxLineCharacters or > MaxDocumentCharacters)
+        if (sources.Count > MaxSources || chunkCharacters is < MinimumChunkCharacters or > MaxDocumentCharacters)
         {
             throw new ArgumentOutOfRangeException(nameof(chunkCharacters), "The synthetic corpus or chunk limit is outside the supported bounds.");
         }
@@ -52,7 +53,7 @@ internal static class DocumentIngestion
 
         var fingerprintInput = JsonSerializer.SerializeToUtf8Bytes(new CorpusManifest(Revision, chunkCharacters, documents, chunks, issues));
         var fingerprint = Convert.ToHexStringLower(SHA256.HashData(fingerprintInput));
-        return new RagCorpus(fingerprint, documents.AsReadOnly(), chunks.AsReadOnly(), issues.AsReadOnly(), chunkCharacters);
+        return new RagCorpus(fingerprint, documents.AsReadOnly(), chunks.AsReadOnly(), issues.AsReadOnly(), chunkCharacters, scope);
     }
 
     private static RagDocumentIssue? ValidateDescriptor(RagSource source)

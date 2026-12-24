@@ -1,4 +1,4 @@
-namespace AIEngineeringPatterns.Patterns.ContextAndMemory;
+namespace AIEngineeringPatterns.Patterns.ContextAndMemory.Storage;
 
 internal sealed class SqliteSessionStore(string directory) : IMemoryStore
 {
@@ -22,7 +22,10 @@ internal sealed class SqliteSessionStore(string directory) : IMemoryStore
     private static readonly JsonSerializerOptions StorageJson = new(JsonSerializerDefaults.Web)
     {
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        PropertyNameCaseInsensitive = false
+        PropertyNameCaseInsensitive = false,
+        AllowDuplicateProperties = false,
+        RespectRequiredConstructorParameters = true,
+        RespectNullableAnnotations = true
     };
 
     internal static SqliteSessionStore ForLocalApplication()
@@ -31,12 +34,7 @@ internal sealed class SqliteSessionStore(string directory) : IMemoryStore
             Environment.SpecialFolderOption.DoNotVerify);
         var root = Environment.GetEnvironmentVariable(HomeVariable) ??
             (applicationData.Length == 0 ? "" : Path.Combine(applicationData, "AIEngineeringPatterns"));
-        if (!Path.IsPathFullyQualified(root) || (OperatingSystem.IsWindows() && root.StartsWith(@"\\", StringComparison.Ordinal)))
-        {
-            throw new MemoryStoreException(RunProblemCode.MemoryUnavailable, "A local, absolute memory storage directory is required.");
-        }
-
-        return new SqliteSessionStore(Path.Combine(root, StoreDirectory));
+        return new SqliteSessionStore(Path.Combine(RequireLocalDirectory(root), StoreDirectory));
     }
 
     public SessionSnapshot Read(SessionScope scope, DateTimeOffset now, CancellationToken cancellationToken)
@@ -104,7 +102,7 @@ internal sealed class SqliteSessionStore(string directory) : IMemoryStore
         cancellationToken.ThrowIfCancellationRequested();
         try
         {
-            var root = Path.GetFullPath(directory);
+            var root = RequireLocalDirectory(directory);
             if (!CheckDirectoryChain(root))
             {
                 if (!create)
@@ -181,6 +179,30 @@ internal sealed class SqliteSessionStore(string directory) : IMemoryStore
         {
             cancellationToken.ThrowIfCancellationRequested();
             throw new MemoryStoreException(RunProblemCode.MemoryUnavailable, "The local SQLite memory is unavailable or locked.");
+        }
+    }
+
+    private static string RequireLocalDirectory(string path)
+    {
+        try
+        {
+            if (!Path.IsPathFullyQualified(path))
+            {
+                throw UnavailableLocation();
+            }
+
+            var fullPath = Path.GetFullPath(path);
+            if (OperatingSystem.IsWindows() && (fullPath.StartsWith(@"\\", StringComparison.Ordinal) ||
+                Path.GetPathRoot(fullPath) is not { } driveRoot || new DriveInfo(driveRoot).DriveType == DriveType.Network))
+            {
+                throw UnavailableLocation();
+            }
+
+            return fullPath;
+        }
+        catch (Exception error) when (error is ArgumentException or IOException or NotSupportedException or UnauthorizedAccessException)
+        {
+            throw UnavailableLocation();
         }
     }
 
@@ -319,8 +341,15 @@ internal sealed class SqliteSessionStore(string directory) : IMemoryStore
             throw MemoryPolicy.Corrupted();
         }
 
-        var result = MemoryPolicy.ValidateStored(JsonSerializer.Deserialize<SessionSnapshot>(payload, StorageJson), scope, expiresAt);
-        return result with { Turns = Array.AsReadOnly(result.Turns.ToArray()) };
+        try
+        {
+            var result = MemoryPolicy.ValidateStored(JsonSerializer.Deserialize<SessionSnapshot>(payload, StorageJson), scope, expiresAt);
+            return result with { Turns = Array.AsReadOnly(result.Turns.ToArray()) };
+        }
+        catch (InvalidOperationException)
+        {
+            throw MemoryPolicy.Corrupted();
+        }
     }
 
     private static SqliteCommand ScopedCommand(SqliteConnection connection, SqliteTransaction transaction, SessionScope scope, string sql)

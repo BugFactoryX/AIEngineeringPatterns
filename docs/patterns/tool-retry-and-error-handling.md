@@ -50,19 +50,31 @@ Excerpt from an offline run with the packaged fixture. Elapsed time and run iden
 {
   "status": "succeeded",
   "text": "The starter kit KIT-1042 has 12 sellable units.",
-  "toolCalls": 1,
-  "attemptedExecutions": 2,
-  "events": [
-    {
-      "tool": "lookup_product",
-      "arguments": {
-        "sku": "KIT-1042"
-      },
-      "validation": "valid",
-      "status": "succeeded",
-      "attempts": 2
-    }
-  ]
+  "tools": {
+    "calls": 1,
+    "attemptedExecutions": 2,
+    "events": [
+      {
+        "callId": "call-primary",
+        "toolName": "lookup_product",
+        "arguments": {
+          "sku": "KIT-1042"
+        },
+        "validation": "valid",
+        "status": "succeeded",
+        "attempts": [
+          {
+            "number": 1,
+            "status": "failed"
+          },
+          {
+            "number": 2,
+            "status": "succeeded"
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 
@@ -82,7 +94,7 @@ A safe retry recovers temporary faults. Each attempt adds load and latency.
 
 ## Security Considerations
 
-Require safe read or proven idempotency before retrying operations that can write state.
+The runner retries only classified transient reads. A simulated write receives at most one attempt.
 
 ## Performance Considerations
 
