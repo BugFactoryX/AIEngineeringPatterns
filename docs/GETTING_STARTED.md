@@ -1,6 +1,6 @@
 # Getting started
 
-Install Git and a stable .NET 10 SDK in the feature band in [global.json](../global.json). After restore and build, the catalog and fixture demonstrations run without network access. [Contributor verification](../CONTRIBUTING.md#verification) lists the optional local documentation and source scanners.
+Install Git and a stable .NET 10 SDK in the feature band in [global.json](../global.json). After restore and build, the catalog and fixture demonstrations require no internet connection. Local MCP demonstrations can use loopback HTTP. [Contributor verification](../CONTRIBUTING.md#verification) lists the local documentation and source checks.
 
 ```sh
 dotnet restore AIEngineeringPatterns.slnx --locked-mode --configfile NuGet.Config -p:NuGetAudit=true -p:NuGetAuditMode=all
@@ -21,7 +21,9 @@ Use the arrow keys to navigate, Enter to select, and Back to return. Open an Ava
 | `aipatterns run <pattern-id> [--json]` | Run an Available demonstration with the default offline fixture. |
 | `aipatterns run --all [--json]` | Run all Available scenarios offline, in catalog order. |
 
-Run these commands after publishing, or use `dotnet run --project src/AIEngineeringPatterns.Console -c Release --no-build --` followed by the same options. The result and help go to stdout. Usage errors and live preflight diagnostics use stderr. Exit codes are 0 for success, 1 for execution failure or an unsuccessful terminal model outcome, 2 for invalid usage, 3 for rejected admission, and 130 for cancellation.
+After [publishing](#publish), add the output directory to your command search path, or replace `aipatterns` in the examples with `dotnet artifacts/publish/console/aipatterns.dll` from the repository root.
+
+For a build without publishing, use `dotnet run --project src/AIEngineeringPatterns.Console -c Release --no-build --` followed by the same options. The result and help go to stdout. Usage errors and live preflight diagnostics use stderr. Exit codes are 0 for success, 1 for execution failure or an unsuccessful terminal model outcome, 2 for invalid usage, 3 for rejected admission, and 130 for cancellation.
 
 ## Offline execution
 
@@ -101,7 +103,7 @@ aipatterns run persistent-memory --memory-action delete --session workbench
 
 The three persistent actions open the same named SQLite session under the active local fixture owner. Save records a turn. Run Resume in another process to use the committed memory. Delete removes the selected session. The default `persistent-memory` demo uses a temporary database. The menu's Session-Based Memory actions share an in-memory store within one application process.
 
-Explicit persistence uses the operating system's per-user local application data directory under `AIEngineeringPatterns/context-memory-v1`. For an isolated fixture run, set `AIPATTERNS_MEMORY_HOME` to an absolute, user-private local directory. The application creates a `context-memory-v1` child there. Unix requires owner-only access to the child. Windows inherits the parent directory permissions and rejects UNC paths and mapped network drives. [Context and Memory lessons](patterns/context-and-memory.md) · [Retention and isolation](ARCHITECTURE.md#conversation-memory)
+Explicit persistence uses the operating system's per-user local application data directory under `AIEngineeringPatterns/context-memory-v1`. For an isolated fixture run, set `AIPATTERNS_MEMORY_HOME` to an absolute, user-private local directory. The application creates a `context-memory-v1` child there. On Linux and macOS the child must have owner-only permissions. Windows inherits the parent directory permissions and rejects UNC paths and mapped network drives. [Context and Memory lessons](patterns/context-and-memory.md) · [Retention and isolation](ARCHITECTURE.md#conversation-memory)
 
 ## Publish
 

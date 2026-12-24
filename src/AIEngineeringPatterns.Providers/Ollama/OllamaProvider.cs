@@ -13,7 +13,7 @@ internal sealed class OllamaProvider(HttpClient client, Uri endpoint, string mod
 
         var terminal = Termination(frame);
         IReadOnlyList<ToolCall>? calls = null;
-        if (frame.Message?.ToolCalls is { Length: > 0 } proposals)
+        if (frame.Message.ToolCalls is { Length: > 0 } proposals)
         {
             if (request.Tools is null)
             {
@@ -27,7 +27,7 @@ internal sealed class OllamaProvider(HttpClient client, Uri endpoint, string mod
             }
         }
 
-        return new ChatResponse(frame.Message?.Content ?? string.Empty, terminal, calls);
+        return new ChatResponse(frame.Message.Content ?? string.Empty, terminal, calls);
     }
 
     public async IAsyncEnumerable<ChatUpdate> StreamAsync(ChatRequest request, [EnumeratorCancellation] CancellationToken cancellationToken)
@@ -41,12 +41,12 @@ internal sealed class OllamaProvider(HttpClient client, Uri endpoint, string mod
             }
 
             var frame = Parse(line);
-            if (frame.Message?.ToolCalls is { Length: > 0 })
+            if (frame.Message.ToolCalls is { Length: > 0 })
             {
                 throw WireText.UnexpectedTool();
             }
 
-            if (!string.IsNullOrEmpty(frame.Message?.Content))
+            if (!string.IsNullOrEmpty(frame.Message.Content))
             {
                 yield return new ChatUpdate.Text(frame.Message.Content);
             }
@@ -99,7 +99,8 @@ internal sealed class OllamaProvider(HttpClient client, Uri endpoint, string mod
             throw new ChatProviderException(RunProblemCode.ProviderRejected, "The Ollama endpoint returned an error frame.");
         }
 
-        if (frame.Done is null || frame.Message?.Role is not (null or "assistant"))
+        if (frame.Done is null || frame.Message is null || frame.Message.Role is not (null or "assistant") ||
+            (frame.Message.Content is null && frame.Message.ToolCalls is not { Length: > 0 }))
         {
             throw WireText.InvalidResponse();
         }
@@ -154,6 +155,6 @@ internal sealed class OllamaProvider(HttpClient client, Uri endpoint, string mod
     private sealed record WireFunctionCall(string? Name, JsonElement Arguments);
     private sealed record WireToolDefinition(string Type, WireFunctionDefinition Function);
     private sealed record WireFunctionDefinition(string Name, string Description, JsonElement Parameters);
-    private sealed record Frame(string? Model, WireMessage? Message, bool? Done, string? DoneReason,
+    private sealed record Frame(string? Model, WireMessage Message, bool? Done, string? DoneReason,
         int? PromptEvalCount, int? EvalCount, string? Error);
 }

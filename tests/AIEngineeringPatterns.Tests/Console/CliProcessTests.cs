@@ -12,6 +12,22 @@ public sealed class CliProcessTests
         Assert.Empty(error);
         using var document = JsonDocument.Parse(output);
         Assert.Equal(73, document.RootElement.GetArrayLength());
+        var catalog = PlannedCatalog.Load();
+        var documentation = new PatternDocumentation(catalog, AppContext.BaseDirectory);
+        var available = catalog.Patterns.Where(pattern => pattern.Status == PatternStatus.Available);
+        var results = document.RootElement.EnumerateArray().ToArray();
+        Assert.Equal(available.Select(pattern => pattern.Id), results.Select(entry => entry.GetProperty("patternId").GetString()));
+        foreach (var (pattern, result) in available.Zip(results))
+        {
+            var guide = await documentation.ReadAsync(pattern, CancellationToken.None);
+            var lesson = Assert.IsType<string>(guide.LessonMarkdown);
+            var example = Assert.Single(lesson.Split("## Example Output\n").Skip(1));
+            var json = Assert.Single(example.Split("```json\n").Skip(1)).Split("\n```")[0];
+            using var expected = JsonDocument.Parse(json);
+            Assert.False(string.IsNullOrWhiteSpace(expected.RootElement.GetProperty("text").GetString()), pattern.Id);
+            AssertExcerpt(expected.RootElement, result, pattern.Id);
+        }
+
         var recovery = Assert.Single(document.RootElement.EnumerateArray(),
             entry => entry.GetProperty("patternId").GetString() == "invalid-output-recovery");
         Assert.Equal("succeeded", recovery.GetProperty("status").GetString());
@@ -297,6 +313,44 @@ public sealed class CliProcessTests
         {
             Assert.Contains(package.Name.Replace('/', ' '), notices, StringComparison.Ordinal);
         }
+    }
+
+    // The guide shows selected properties and leading array entries from the full result.
+    private static void AssertExcerpt(JsonElement expected, JsonElement actual, string path)
+    {
+        Assert.True(expected.ValueKind == actual.ValueKind, $"{path} expected {expected.ValueKind}, got {actual.ValueKind}.");
+        if (expected.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in expected.EnumerateObject())
+            {
+                var name = $"{path}.{property.Name}";
+                Assert.True(actual.TryGetProperty(property.Name, out var value), $"Missing {name}.");
+                AssertExcerpt(property.Value, value, name);
+            }
+
+            return;
+        }
+
+        if (expected.ValueKind == JsonValueKind.Array)
+        {
+            Assert.True(actual.GetArrayLength() >= expected.GetArrayLength(), $"Missing entries in {path}.");
+            for (var index = 0; index < expected.GetArrayLength(); index++)
+            {
+                AssertExcerpt(expected[index], actual[index], $"{path}[{index}]");
+            }
+
+            return;
+        }
+
+        if (expected.ValueKind == JsonValueKind.Number && !expected.TryGetInt64(out _))
+        {
+            // Match the retrieval tests' precision for scores calculated by platform math libraries.
+            const int scorePrecision = 12;
+            Assert.Equal(expected.GetDouble(), actual.GetDouble(), scorePrecision);
+            return;
+        }
+
+        Assert.True(JsonElement.DeepEquals(expected, actual), $"{path} expected {expected}, got {actual}.");
     }
 
     private static Task<(int Code, string Output, string Error)> RunAsync(params string[] args) => RunAsync(null, args);

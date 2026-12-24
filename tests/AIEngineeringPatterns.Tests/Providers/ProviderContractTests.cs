@@ -230,6 +230,79 @@ public sealed class ProviderContractTests
     }
 
     [Theory]
+    [InlineData("""{"done":true}""")]
+    [InlineData("""{"done":true,"message":{}}""")]
+    public async Task OllamaRejectsMissingChatContentInBothResponseModes(string payload)
+    {
+        using var transport = new ScriptedTransport(_ => Task.FromResult(Reply(payload, "application/json")));
+        using var http = new HttpClient(transport, disposeHandler: false);
+        using var adapters = new LiveProviderFactory(ResolveSecret, http);
+        var provider = adapters.Create(Profile(ProviderKind.Ollama));
+
+        var buffered = await Assert.ThrowsAsync<ChatProviderException>(() => provider.CompleteAsync(Request, CancellationToken.None));
+        var streamed = await Assert.ThrowsAsync<ChatProviderException>(async () =>
+            await provider.StreamAsync(Request, CancellationToken.None).ToArrayAsync());
+
+        Assert.Equal(RunProblemCode.InvalidResponse, buffered.Code);
+        Assert.Equal(RunProblemCode.InvalidResponse, streamed.Code);
+        Assert.Equal(2, transport.Calls);
+    }
+
+    [Theory]
+    [InlineData(ProviderKind.OpenAI)]
+    [InlineData(ProviderKind.OpenAICompatible)]
+    public async Task PartialUsageFramesPreserveBothReportedTokenCounts(ProviderKind kind)
+    {
+        const string payload = """
+            data: {"choices":[{"delta":{"content":"result"},"finish_reason":"stop"}],"usage":{"prompt_tokens":17}}
+
+            data: {"choices":[],"usage":{"completion_tokens":4}}
+
+            data: {"choices":[],"usage":{}}
+
+            data: [DONE]
+
+
+            """;
+        using var transport = new ScriptedTransport(_ => Task.FromResult(Reply(payload, "text/event-stream")));
+        using var http = new HttpClient(transport, disposeHandler: false);
+        using var adapters = new LiveProviderFactory(ResolveSecret, http);
+
+        var updates = await adapters.Create(Profile(kind)).StreamAsync(Request, CancellationToken.None).ToArrayAsync();
+
+        Assert.Collection(updates,
+            update => Assert.Equal("result", Assert.IsType<ChatUpdate.Text>(update).Value),
+            update => Assert.Equal(new TokenUsage(17, 4, UsageSource.Reported), Assert.IsType<ChatUpdate.Completed>(update).Termination.Usage));
+    }
+
+    [Theory]
+    [InlineData(ProviderKind.OpenAI, """{"choices":[]}""")]
+    [InlineData(ProviderKind.OpenAICompatible, """{"choices":[]}""")]
+    [InlineData(ProviderKind.OpenAI, """{"choices":[],"usage":{"prompt_tokens":1}}""")]
+    [InlineData(ProviderKind.OpenAICompatible, """{"choices":[],"usage":{"completion_tokens":1}}""")]
+    public async Task InvalidUsageFramesCannotCompleteAStream(ProviderKind kind, string nextFrame)
+    {
+        const string firstFrame = """{"choices":[{"delta":{"content":"result"},"finish_reason":"stop"}],"usage":{"prompt_tokens":17,"completion_tokens":4}}""";
+        var payload = $"data: {firstFrame}\n\ndata: {nextFrame}\n\ndata: [DONE]\n\n";
+        using var transport = new ScriptedTransport(_ => Task.FromResult(Reply(payload, "text/event-stream")));
+        using var http = new HttpClient(transport, disposeHandler: false);
+        using var adapters = new LiveProviderFactory(ResolveSecret, http);
+        var provider = adapters.Create(Profile(kind));
+        var updates = new List<ChatUpdate>();
+
+        var error = await Assert.ThrowsAsync<ChatProviderException>(async () =>
+        {
+            await foreach (var update in provider.StreamAsync(Request, CancellationToken.None))
+            {
+                updates.Add(update);
+            }
+        });
+
+        Assert.Equal(RunProblemCode.InvalidResponse, error.Code);
+        Assert.Equal("result", Assert.IsType<ChatUpdate.Text>(Assert.Single(updates)).Value);
+    }
+
+    [Theory]
     [InlineData(ProviderKind.OpenAI)]
     [InlineData(ProviderKind.OpenAICompatible)]
     public async Task StreamingRejectsEvenAMalformedDeprecatedFunctionProposal(ProviderKind kind)

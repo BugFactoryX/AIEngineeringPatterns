@@ -124,10 +124,6 @@ The CI definition uses Windows and Linux for audited restore, Release build, tes
 
 [Documentation home](docs/README.md) · [Roadmap](docs/ROADMAP.md) · [Architecture decisions](docs/adr/README.md) · [Contributing](CONTRIBUTING.md)
 
-## Related Projects
-
-- [AICore](https://github.com/BugFactoryX/AICore) — A modular .NET platform applying LLM orchestration, validated catalog search, OpenAI and Ollama integration, and MCP-based benchmark inspection.
-
 ## License
 
 MIT © BugFactoryX. Adapted DesignPatterns governance and redistributed dependencies retain their respective notices. [MIT License](LICENSE) · [Notices](licenses/THIRD-PARTY-NOTICES.txt) · [BugFactoryX](https://github.com/BugFactoryX)

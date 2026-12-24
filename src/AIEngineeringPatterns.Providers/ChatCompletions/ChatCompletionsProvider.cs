@@ -90,11 +90,22 @@ internal abstract class ChatCompletionsProvider(string model, bool official) : I
             reportedModel ??= WireText.ModelId(frame.Model);
             if (frame.Usage is { } known)
             {
-                usage = WireText.Usage(known.PromptTokens, known.CompletionTokens);
+                if (known.PromptTokens < usage.InputTokens || known.CompletionTokens < usage.OutputTokens)
+                {
+                    throw WireText.InvalidResponse();
+                }
+
+                // A later partial usage frame must preserve the counts already reported for this request.
+                usage = WireText.Usage(known.PromptTokens ?? usage.InputTokens, known.CompletionTokens ?? usage.OutputTokens);
             }
 
             if (frame.Choices is [])
             {
+                if (frame.Usage is null)
+                {
+                    throw WireText.InvalidResponse();
+                }
+
                 continue;
             }
 

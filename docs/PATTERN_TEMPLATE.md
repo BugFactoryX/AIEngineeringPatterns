@@ -11,7 +11,7 @@ Name the registered pattern and put its guide in `docs/patterns/<pattern-id>.md`
 | Implementation Walkthrough | The scenario and significant decisions in execution order. |
 | Relevant Source Files | Relative links to the actual owning code and assets. |
 | Execution Instructions | The offline command, menu location and any qualified live setup. |
-| Example Output | Observed fixture evidence. Identify simulated, estimated and variable values where relevant. |
+| Example Output | Include one fenced `json` excerpt of the default offline result with its text and relevant evidence. Use the actual property names and leading array entries in order. Describe variable values such as elapsed time outside the excerpt. |
 | Testing | Useful unit and integration test coverage and test paths. |
 | Advantages and Disadvantages | A concrete trade-off in the implementation. |
 | Security Considerations | Input and output trust boundaries, authorization and side effects where relevant. |
